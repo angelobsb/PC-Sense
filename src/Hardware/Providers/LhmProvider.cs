@@ -71,8 +71,12 @@ namespace NitroSenseLite.Hardware.Providers
             if (root == null) yield break;
             yield return root;
             if (root.SubHardware != null)
+            {
                 foreach (IHardware sub in root.SubHardware)
+                {
                     foreach (IHardware deep in Walk(sub)) yield return deep;
+                }
+            }
         }
 
         private static ISensor FindSensor(IHardware root, SensorType type, string nameContains)
@@ -80,11 +84,17 @@ namespace NitroSenseLite.Hardware.Providers
             if (root == null) return null;
             root.Update();
             foreach (IHardware h in Walk(root))
+            {
                 foreach (ISensor s in h.Sensors)
+                {
                     if (s.SensorType == type && s.Value.HasValue)
+                    {
                         if (String.IsNullOrEmpty(nameContains) ||
                             (s.Name != null && s.Name.IndexOf(nameContains, StringComparison.OrdinalIgnoreCase) >= 0))
                             return s;
+                    }
+                }
+            }
             return null;
         }
 
@@ -177,6 +187,7 @@ namespace NitroSenseLite.Hardware.Providers
             try
             {
                 using (ManagementObjectSearcher wmi = new ManagementObjectSearcher("root\\CIMV2", "SELECT DesiredSpeed FROM Win32_Fan"))
+                {
                     foreach (ManagementObject o in wmi.Get())
                     {
                         object v = o["DesiredSpeed"];
@@ -186,6 +197,7 @@ namespace NitroSenseLite.Hardware.Providers
                             if (rpm > 0) return (float)rpm;
                         }
                     }
+                }
             }
             catch { }
             return null;
@@ -198,12 +210,14 @@ namespace NitroSenseLite.Hardware.Providers
             try
             {
                 using (ManagementObjectSearcher wmi = new ManagementObjectSearcher("root\\CIMV2", "SELECT TotalVisibleMemorySize,FreePhysicalMemory FROM Win32_OperatingSystem"))
+                {
                     foreach (ManagementObject o in wmi.Get())
                     {
                         double totalKb = Convert.ToDouble(o["TotalVisibleMemorySize"], CultureInfo.InvariantCulture);
                         double freeKb = Convert.ToDouble(o["FreePhysicalMemory"], CultureInfo.InvariantCulture);
                         return (float)((totalKb - freeKb) / 1024.0 / 1024.0);
                     }
+                }
             }
             catch { }
             return null;
@@ -218,11 +232,13 @@ namespace NitroSenseLite.Hardware.Providers
             try
             {
                 using (ManagementObjectSearcher wmi = new ManagementObjectSearcher("root\\CIMV2", "SELECT TotalVisibleMemorySize FROM Win32_OperatingSystem"))
+                {
                     foreach (ManagementObject o in wmi.Get())
                     {
                         double totalKb = Convert.ToDouble(o["TotalVisibleMemorySize"], CultureInfo.InvariantCulture);
                         return (float)(totalKb / 1024.0 / 1024.0);
                     }
+                }
             }
             catch { }
             return null;

@@ -28,18 +28,7 @@ namespace NitroControleLite {
     static class FanControl {
         const string GetName = "GetGamingFanBehavior", SetName = "SetGamingFanBehavior";
         const ulong AutoPayload = 0x410009UL, MaxPayload = 0x820009UL;
-        public static bool Compatible(Reading r)
-    {
-        if (r == null) return false;
-        if (r.Model != null && r.Model != "PC Genérico" && r.Model.IndexOf("Acer", StringComparison.OrdinalIgnoreCase) < 0 && r.Model != "Nitro ANV15-52") return false;
-        if (_acerSupport.HasValue) return _acerSupport.Value;
-        try
-        {
-            using (ManagementObjectSearcher _s = new ManagementObjectSearcher(@"root\WMI", "SELECT * FROM AcerGamingFunction"))
-            {
-                ManagementObjectCollection _col = _s.Get();
-                _acerSupport = _col.Count > 0;
-            }
+        public static bool Compatible(Reading r) { if (r == null) return false; return FanControlUniversal.HasAnyFanTelemetry; }
         }
         catch { _acerSupport = false; }
         return _acerSupport.Value;

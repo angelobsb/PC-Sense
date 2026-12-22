@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Collections.Generic;
 using System.Globalization;
 using System.Management;
 
@@ -20,7 +19,9 @@ namespace NitroControleLite
                 try
                 {
                     using (var s = new ManagementObjectSearcher("root\\CIMV2", "SELECT * FROM Win32_Fan"))
+                    {
                         if (s.Get().Count > 0) return true;
+                    }
                 }
                 catch { }
                 return NitroSenseLite.Hardware.Providers.LhmProvider.Instance.GetCpuFanRpm().HasValue
@@ -33,7 +34,9 @@ namespace NitroControleLite
             try
             {
                 using (var s = new ManagementObjectSearcher(@"root\WMI", "SELECT * FROM AcerGamingFunction"))
+                {
                     return s.Get().Count > 0;
+                }
             }
             catch { return false; }
         }
@@ -45,6 +48,7 @@ namespace NitroControleLite
             try
             {
                 using (var s = new ManagementObjectSearcher("root\\CIMV2", "SELECT DesiredSpeed FROM Win32_Fan"))
+                {
                     foreach (ManagementObject o in s.Get())
                     {
                         object v = o["DesiredSpeed"];
@@ -54,6 +58,7 @@ namespace NitroControleLite
                             if (d > 0) return (int)d;
                         }
                     }
+                }
             }
             catch { }
             return null;
@@ -63,22 +68,6 @@ namespace NitroControleLite
         {
             float? rpm = NitroSenseLite.Hardware.Providers.LhmProvider.Instance.GetGpuFanRpm();
             return rpm.HasValue ? (int?)Math.Round(rpm.Value) : null;
-        }
-
-        public static bool TrySetAcerMode(int mode)
-        {
-            if (!HasAcerWmi()) return false;
-            try
-            {
-                using (var s = new ManagementObjectSearcher(@"root\WMI", "SELECT * FROM AcerGamingFunction"))
-                    foreach (ManagementObject o in s.Get())
-                    {
-                        o.InvokeMethod("SetGamingFanBehavior", new object[] { mode });
-                        return true;
-                    }
-            }
-            catch { }
-            return false;
         }
     }
 }
