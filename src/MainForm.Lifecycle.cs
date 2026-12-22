@@ -173,6 +173,8 @@ namespace NitroControleLite {
         }
 #endif
         async void ExitApp() {
+        if (!FanControlUniversal.HasAcerWmi()) { exitRequested = true; try { ReleaseNitroKey(); } catch { } Close(); return; }
+
             if(loginBusy || safetyPending || startupRunning || busy || sensorBusy || userActionPending) {
                 MessageBox.Show("Aguarde a conclusão da comunicação com o hardware.", "PC Sense", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return;
@@ -205,7 +207,7 @@ namespace NitroControleLite {
                 userActionPending=false;monitorEnabled=previousMonitoring;
                 if(monitorEnabled)monitorTimer.Start();
                 recoveryTimer.Start();RefreshUI();
-                if (FanControlUniversal.HasAcerWmi()) { MessageBox.Show(this,"Não foi possível confirmar o Auto da Acer. O aplicativo permanecerá aberto. "+exitFailure.Message,"PC Sense",MessageBoxButtons.OK,MessageBoxIcon.Warning); return; } ReleaseNitroKey(); exitRequested=true; Close(); return;
+                MessageBox.Show(this,"Não foi possível confirmar o Auto da Acer. O aplicativo permanecerá aberto. "+exitFailure.Message,"PC Sense",MessageBoxButtons.OK,MessageBoxIcon.Warning);return;
             }
             await Task.Run(() => IndependentTemperatures.Close());
             SavePrediction(true);await Task.WhenAny(thermalStore.Pending,Task.Delay(1500));
