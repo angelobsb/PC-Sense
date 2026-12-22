@@ -42,7 +42,9 @@ namespace NitroSenseLite.Hardware.Providers
                     IsMotherboardEnabled = true,
                     IsControllerEnabled = true,
                     IsMemoryEnabled = true,
-                    IsStorageEnabled = true
+                    IsStorageEnabled = true,
+                    IsNetworkEnabled = true,
+                    IsPowerMonitorEnabled = true
                 };
                 computer.Open();
                 Discover();
@@ -82,7 +84,6 @@ namespace NitroSenseLite.Hardware.Providers
         private static ISensor FindSensor(IHardware root, SensorType type, string nameContains)
         {
             if (root == null) return null;
-            root.Update();
             foreach (IHardware h in Walk(root))
             {
                 foreach (ISensor s in h.Sensors)
@@ -125,7 +126,10 @@ namespace NitroSenseLite.Hardware.Providers
 
         bool IGpuTelemetry.IsAvailable { get { return gpu != null; } }
 
-        public string AdapterName { get { return gpu != null && !String.IsNullOrEmpty(gpu.Name) ? gpu.Name : "N/D"; } }
+        public string AdapterName
+        {
+            get { return gpu != null && !String.IsNullOrEmpty(gpu.Name) ? gpu.Name : "N/D"; }
+        }
 
         float? IGpuTelemetry.GetTemperatureC()
         {
@@ -242,6 +246,30 @@ namespace NitroSenseLite.Hardware.Providers
             }
             catch { }
             return null;
+        }
+
+        public void UpdateAll()
+        {
+            if (computer != null)
+            {
+                computer.Accept(new UpdateVisitor());
+            }
+        }
+
+        private class UpdateVisitor : IVisitor
+        {
+            public void VisitComputer(IComputer computer)
+            {
+                computer.Traverse(this);
+            }
+            public void VisitHardware(IHardware hardware)
+            {
+                hardware.Update();
+                foreach (IHardware subHardware in hardware.SubHardware)
+                    subHardware.Accept(this);
+            }
+            public void VisitSensor(ISensor sensor) { }
+            public void VisitParameter(IParameter parameter) { }
         }
     }
 }
