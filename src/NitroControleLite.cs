@@ -13,7 +13,7 @@ using System.Text;
 using System.Threading;
 using System.Runtime.InteropServices;
 using Microsoft.Win32;
-[assembly: AssemblyTitle("NitroSense Lite")]
+[assembly: AssemblyTitle("PC Sense")]
 [assembly: AssemblyVersion("3.7.40.0")]
 
 namespace NitroControleLite {

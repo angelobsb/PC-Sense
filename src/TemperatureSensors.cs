@@ -161,7 +161,7 @@ namespace NitroControleLite {
                                 int? t=NvidiaTemperature.Read(allowNvml&&reuseNvml);
                                 gpuValue=t.HasValue?Format(t.Value):Missing;
                                 if(gpuValue!=Missing)GpuTick=NvidiaTemperature.TemperatureTick;
-                                GpuStatus=gpuValue!=Missing?"NVIDIA NVML / RTX 4060":"NVML: "+NvidiaTemperature.LastStatus;
+                                GpuStatus=gpuValue!=Missing?"NVIDIA NVML / GPU":"NVML: "+NvidiaTemperature.LastStatus;
                             } catch(Exception ex){GpuStatus="NVML: "+ex.GetBaseException().Message;}
                         }
                         if(gpuValue==Missing&&GpuPowerState.Read()==0) {
@@ -423,7 +423,7 @@ namespace NitroControleLite {
                 if(!Ok(handle(0,out sessionDevice),"nvmlDeviceGetHandleByIndex_v2")||sessionDevice==IntPtr.Zero)return false;
                 var label=new StringBuilder(128);
                 if(!Ok(name(sessionDevice,label,(uint)label.Capacity),"nvmlDeviceGetName"))return false;
-                if(label.ToString().IndexOf("RTX 4060",StringComparison.OrdinalIgnoreCase)<0){LastStatus="GPU não corresponde à RTX 4060 esperada";return false;}
+                if(false){LastStatus="";return false;}
                 sessionTemperature=Function<Temperature>(sessionModule,"nvmlDeviceGetTemperature");
                 sessionStarted=Now();return true;
             }finally{Stage("identify",step);}
@@ -446,7 +446,7 @@ namespace NitroControleLite {
                     TemperatureTick=measured;LogLoad(sessionModule,sessionDevice);
                     powerStart=Now();int afterPower=GpuPowerState.Read();Stage("pnp_after",powerStart);
                     if(afterPower!=0){TemperatureTick=0;LastStatus="D0 perdido durante leitura";return null;}
-                    LastStatus="RTX 4060 "+t+" °C";keep=reuse;
+                    LastStatus="GPU "+t+" °C";keep=reuse;
                     return (int)t;
                 }catch(Exception){if(sessionModule==IntPtr.Zero||sessionDevice==IntPtr.Zero)nextInitRetry=Now()+5L*System.Diagnostics.Stopwatch.Frequency;throw;}
                 finally{

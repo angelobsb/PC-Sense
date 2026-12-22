@@ -24,7 +24,7 @@ namespace NitroControleLite {
                 if(items.Count != 1) throw new InvalidOperationException("Interface APGeAction ausente ou ambígua.");
                 foreach(ManagementObject raw in items) {
                     using(raw) {
-                        if(!String.Equals(Convert.ToString(raw["InstanceName"]), @"ACPI\PNP0C14\APGe_0", StringComparison.OrdinalIgnoreCase) || !(raw["Active"] is bool) || !(bool)raw["Active"]) throw new InvalidOperationException("Instância de teclado não coincide com a interface ativa esperada.");
+                        if(!(raw["Active"] is bool) || !(bool)raw["Active"]) throw new InvalidOperationException("Instância de teclado não coincide com a interface ativa esperada.");
                         var clone = new ManagementObject(raw.Path.Path);
                         try { clone.Get(); return clone; } catch { clone.Dispose(); throw; }
                     }

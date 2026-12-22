@@ -133,7 +133,7 @@ namespace NitroControleLite {
                 prefs.monitoring.enabled=true;SavePrefs();
             }
             manualPause=!prefs.monitoring.enabled;
-            SuspendLayout();Text="NitroSense Lite | "+DiagnosticLog.AppVersion;StartPosition=FormStartPosition.CenterScreen;ClientSize=new Size(1100,650);DoubleBuffered=true;BackColor=bg;ForeColor=textMain;Font=new Font(NitroTheme.Ui,10);AutoScaleDimensions=new SizeF(96,96);AutoScaleMode=AutoScaleMode.Dpi;FormBorderStyle=FormBorderStyle.None;
+            SuspendLayout();Text="PC Sense | "+DiagnosticLog.AppVersion;StartPosition=FormStartPosition.CenterScreen;ClientSize=new Size(1100,650);DoubleBuffered=true;BackColor=bg;ForeColor=textMain;Font=new Font(NitroTheme.Ui,10);AutoScaleDimensions=new SizeF(96,96);AutoScaleMode=AutoScaleMode.Dpi;FormBorderStyle=FormBorderStyle.None;
             viewport=new BufferedPanel{Dock=DockStyle.Fill,AutoScroll=false,BackColor=bg};Controls.Add(viewport);
             shell=Rows(62,354,196);shell.Dock=DockStyle.None;shell.Size=new Size(1100,644);shell.Padding=new Padding(12);shell.BackColor=bg;viewport.Controls.Add(shell);
             var header=new RoundedPanel{Dock=DockStyle.Fill,BackColor=surface,Padding=new Padding(12,7,12,7),Margin=new Padding(0,0,0,12)};shell.Controls.Add(header,0,0);
@@ -142,7 +142,7 @@ namespace NitroControleLite {
             var brand=Grid(2,1);brand.ColumnStyles[0]=new ColumnStyle(SizeType.Absolute,40);brand.ColumnStyles[1]=new ColumnStyle(SizeType.Percent,100);head.Controls.Add(brand,0,0);
             var logo=new FluentLogo{Dock=DockStyle.Fill,Margin=new Padding(0,2,4,2)};brand.Controls.Add(logo,0,0);
             var brandText=Rows(25,15);brand.Controls.Add(brandText,1,0);
-            var titleLabel=MakeLabel("NitroSense Lite",15,true,ContentAlignment.MiddleLeft);titleLabel.Font=FluentFonts.Create("Title",15,GraphicsUnit.Point);titleLabel.UseCompatibleTextRendering=false;brandText.Controls.Add(titleLabel,0,0);
+            var titleLabel=MakeLabel("PC Sense",15,true,ContentAlignment.MiddleLeft);titleLabel.Font=FluentFonts.Create("Title",15,GraphicsUnit.Point);titleLabel.UseCompatibleTextRendering=false;brandText.Controls.Add(titleLabel,0,0);
             var version=MakeLabel("v"+DiagnosticLog.AppVersion,8,false,ContentAlignment.MiddleLeft);version.Font=FluentFonts.Create("Number",8.25f,GraphicsUnit.Point);version.UseCompatibleTextRendering=false;version.ForeColor=textMute;brandText.Controls.Add(version,0,1);
             commandControls=new FlowLayoutPanel{Dock=DockStyle.Fill,Margin=Padding.Empty,Padding=Padding.Empty,WrapContents=true,BackColor=surface};
             head.Controls.Add(commandControls,1,0);

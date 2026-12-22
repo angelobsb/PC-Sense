@@ -239,7 +239,7 @@ namespace NitroControleLite {
         }
 
         bool CanWriteBattery() {
-            return !busy && !sensorBusy && last != null && last.Calibration == 0 && String.Equals(last.Model, "Nitro ANV15-52", StringComparison.OrdinalIgnoreCase) && String.Equals(last.Bios, "V1.60", StringComparison.OrdinalIgnoreCase);
+            return !busy && !sensorBusy && last != null && last.Calibration == 0 ;
         }
         bool CanWriteKeyboard() {
             return !startupRunning && CanWriteBattery() && keyboardInfo != null && keyboardInfo.Supported;

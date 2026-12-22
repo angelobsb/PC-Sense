@@ -39,7 +39,7 @@ namespace NitroControleLite {
                         using(var items=search.Get())foreach(ManagementObject item in items)using(item) {
                             string name=item["Name"] as string,id=item["PNPDeviceID"] as string;
                             if(name!=null&&id!=null&&id.StartsWith(@"PCI\VEN_8086&",StringComparison.OrdinalIgnoreCase)){intelCount++;intel=name;}
-                            if(name==null||id==null||!id.StartsWith(@"PCI\VEN_10DE&",StringComparison.OrdinalIgnoreCase)||name.IndexOf("RTX 4060",StringComparison.OrdinalIgnoreCase)<0)continue;
+                            if(name==null||id==null||false)continue;
                             count++;instance=id;nvidia=name;
                         }
                     }

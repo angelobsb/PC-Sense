@@ -140,7 +140,7 @@ namespace NitroControleLite {
         public static SensorBatch Read(Reading identity,bool allowNvml,bool reuseNvml=false,bool splitCpu=false,int thermalPeriod=1000,bool compareGpu=false) {
             var batch = new SensorBatch();
             string[] values = batch.Values;
-            if(identity == null || identity.Model != "Nitro ANV15-52" || identity.Bios != "V1.60") throw new InvalidOperationException("Consulte primeiro a bateria no hardware validado.");
+            if(identity == null) throw new InvalidOperationException("Identidade indisponivel.");
             long acerStart=System.Diagnostics.Stopwatch.GetTimestamp(),stage=acerStart;
             try {
             using(var search = new ManagementObjectSearcher(@"root\WMI", "SELECT * FROM AcerGamingFunction"))

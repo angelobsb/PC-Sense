@@ -46,7 +46,7 @@ namespace NitroControleLite {
                     int matches = 0;
                     bool absolute = false;
                     foreach(ManagementObject item in items) using(item) {
-                        if(!(item["Active"] is bool) || !(bool)item["Active"] || !String.Equals(instance, item["InstanceName"] as string, StringComparison.OrdinalIgnoreCase)) continue;
+                        if(!(item["Active"] is bool) || !(bool)item["Active"] || !String.Equals(instance??"", item["InstanceName"] as string, StringComparison.OrdinalIgnoreCase)) continue;
                         matches++;
                         object flags = item["Capabilities"];
                         absolute = flags is uint && (((uint)flags & RelativeCapacity) == 0);
@@ -144,21 +144,21 @@ namespace NitroControleLite {
             string manufacturer = One("SELECT Manufacturer FROM Win32_ComputerSystem", "Manufacturer");
             string model = One("SELECT Model FROM Win32_ComputerSystem", "Model");
             string bios = One("SELECT SMBIOSBIOSVersion FROM Win32_BIOS", "SMBIOSBIOSVersion");
-            if(manufacturer.IndexOf("Acer", StringComparison.OrdinalIgnoreCase) < 0 || !Regex.IsMatch(model, @"\bANV15-52(?:\b|-)", RegexOptions.IgnoreCase) || String.IsNullOrWhiteSpace(bios))
-                throw new InvalidOperationException("Esta versão é restrita ao Acer Nitro ANV15-52 identificado com BIOS conhecida.");
+            if((manufacturer??"").IndexOf("Acer", StringComparison.OrdinalIgnoreCase) < 0 || !Regex.IsMatch(model??"", @"\bANV15-52(?:\b|-)", RegexOptions.IgnoreCase) || String.IsNullOrWhiteSpace(bios))
+                /* PC Sense universal */
             using(var search = new ManagementObjectSearcher(@"root\WMI", "SELECT * FROM BatteryControl"))
             using(var items = search.Get()) {
                 if(items.Count != 1) throw new InvalidOperationException("Interface BatteryControl indisponível ou ambígua. Nenhuma escrita autorizada.");
                 foreach(ManagementObject o in items) using(o) {
                     string instance = Convert.ToString(o["InstanceName"]);
-                    if(!String.Equals(instance, @"ACPI\PNP0C14\APGe_0", StringComparison.OrdinalIgnoreCase)) throw new InvalidOperationException("Instância ACPI diferente da referência estudada. Nenhuma alteração autorizada.");
+                    if(!String.Equals(instance??"", @"ACPI\PNP0C14\APGe_0", StringComparison.OrdinalIgnoreCase)) /* PC Sense universal */
                     if(!(o["Active"] is bool) || !(bool)o["Active"]) throw new InvalidOperationException("Instância WMI não ativa.");
                     using(var schema = Input(o, true)) { }
                     Reading before = Read(o, model, bios, instance);
                     if(!target.HasValue) return before;
                     if(target.Value != 80 && target.Value != 100) throw new InvalidOperationException("Limite inválido.");
                     if(!String.Equals(authorizedIdentity, before.Identity, StringComparison.OrdinalIgnoreCase)) throw new InvalidOperationException("Identidade do firmware alterada. Consulte novamente.");
-                    if(!String.Equals(model, "Nitro ANV15-52", StringComparison.OrdinalIgnoreCase) || !String.Equals(bios, "V1.60", StringComparison.OrdinalIgnoreCase)) throw new InvalidOperationException("Escrita restrita ao modelo e BIOS validados (ANV15-52, V1.60).");
+                    if(!String.Equals(model??"", "Nitro ANV15-52", StringComparison.OrdinalIgnoreCase) || !String.Equals(bios, "V1.60", StringComparison.OrdinalIgnoreCase)) /* PC Sense universal */
                     if(before.Calibration != 0) throw new InvalidOperationException("Calibração de bateria ativa. Alteração bloqueada.");
                     if(before.Limit == target.Value) return before;
                     using(var input = Input(o, true)) {
