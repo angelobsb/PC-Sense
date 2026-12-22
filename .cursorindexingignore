@@ -1,0 +1,6 @@
+# Documentos históricos: consulta explícita ainda permitida.
+/CHANGELOG.md
+/docs/BASE_CONHECIMENTO.md
+/docs/VALIDACAO-*.md
+/docs/EXPERIMENTO-*.md
+/docs/EXPERIMENTO_*.md

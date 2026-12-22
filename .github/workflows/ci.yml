@@ -1,0 +1,92 @@
+name: Windows validation
+on:
+  pull_request:
+    branches: [develop]
+  push:
+    branches: [develop, main, 'experiment/v*']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: windows-validation-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+jobs:
+  validate:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Validar projeto
+        shell: powershell
+        run: .\scripts\Validate-AI.ps1 -All
+      - name: Gerar pacote de teste privado (sem abrir app)
+        if: github.event_name == 'push' && startsWith(github.ref, 'refs/heads/experiment/v')
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $stage = Join-Path $env:RUNNER_TEMP 'nitro-dashboard-stage'
+          $out = Join-Path $env:RUNNER_TEMP 'nitro-dashboard-out'
+          New-Item -ItemType Directory -Path $stage,$out -Force | Out-Null
+          $files = @(git ls-files | Where-Object { ($_ -match '^(src|tests|dev|docs|scripts)/' -or $_ -notmatch '/') -and ($_ -match '\.(cs|ps1|cmd|py|md|ico|manifest|bat)$' -or $_ -match '^src/fonts/[^/]+\.(ttf|txt)$') -and $_ -notmatch '(?i)(^|/)(logs?|backups?|secrets?|credentials?)(/|\.)' })
+          if (!$files -or $files -notcontains 'src/NitroControleLite.cs') { throw 'Inventario incompleto' }
+          $source = Join-Path $env:RUNNER_TEMP 'nitro-dashboard-source.zip'
+          git archive --format=zip -o $source HEAD -- $files
+          if ($LASTEXITCODE) { throw 'Falha de arquivo fonte' }
+          Expand-Archive -LiteralPath $source -DestinationPath $stage
+          $exe = Join-Path $stage 'NitroSenseLite.exe'
+          .\tests\Validar.ps1 -SaidaPacote $exe
+          $version = [Reflection.AssemblyName]::GetAssemblyName($exe).Version.ToString()
+          $short = ([version]$version).ToString(3)
+          if ($env:GITHUB_REF_NAME -notmatch ('^experiment/v'+[regex]::Escape($short)+'(?:-|$)')) { throw 'Versao do pacote divergente' }
+          git rev-parse HEAD | Set-Content (Join-Path $stage 'COMMIT.txt')
+          'Candidata para validacao supervisionada. Testes Windows sem hardware; validacao fisica, UI e desempenho pendentes.' | Set-Content (Join-Path $stage 'VALIDACAO-PENDENTE.txt')
+          $zip = Join-Path $out "NitroSenseLite-$short-windows-x64-candidato.zip"
+          Compress-Archive -Path "$stage\*" -DestinationPath $zip
+          $verify = Join-Path $env:RUNNER_TEMP 'nitro-dashboard-verify'
+          Expand-Archive -LiteralPath $zip -DestinationPath $verify
+          if ([Reflection.AssemblyName]::GetAssemblyName((Join-Path $verify 'NitroSenseLite.exe')).Version.ToString() -ne $version) { throw 'Pacote extraido invalido' }
+          $hash = (Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$hash  NitroSenseLite-$short-windows-x64-candidato.zip" | Set-Content (Join-Path $out 'SHA256.txt')
+          Write-Host "ZIP SHA256: $hash"
+      - name: Reter pacote de teste
+        if: github.event_name == 'push' && startsWith(github.ref, 'refs/heads/experiment/v')
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: NitroSenseLite-candidato
+          path: ${{ runner.temp }}/nitro-dashboard-out/*
+          if-no-files-found: error
+          retention-days: 14
+
+  release:
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/heads/experiment/v')
+    needs: validate
+    runs-on: windows-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: NitroSenseLite-candidato
+          path: release
+      - name: Verificar e publicar pre-release privada
+        shell: powershell
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $zip = (Get-Item 'release/*.zip').FullName
+          $short = ($env:GITHUB_REF_NAME -split '-')[0].Substring(12)
+          if ($short -notmatch '^\d+\.\d+\.\d+$') { throw 'Versao invalida' }
+          $hash = (Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash.ToLowerInvariant()
+          $expected = ((Get-Content 'release/SHA256.txt' -Raw).Trim() -split '\s+')[0]
+          if ($hash -cne $expected) { throw 'SHA256 divergente' }
+          Expand-Archive -LiteralPath $zip -DestinationPath verified
+          if ((Get-Content 'verified/COMMIT.txt' -Raw).Trim() -cne $env:SHA) { throw 'Commit divergente' }
+          if ([Reflection.AssemblyName]::GetAssemblyName((Resolve-Path 'verified/NitroSenseLite.exe')).Version.ToString() -ne "$short.0") { throw 'Versao divergente' }
+          gh release create "v$short-candidate" $zip 'release/SHA256.txt' --repo $env:REPO --target $env:SHA --prerelease --title "NitroSense Lite $short" --notes 'Candidata supervisionada; build e testes automatizados Windows aprovados. Validação visual e física pendentes.'
+          if ($LASTEXITCODE) { throw 'Publicacao falhou' }
+          gh release view "v$short-candidate" --repo $env:REPO --json tagName,isPrerelease,assets,url
