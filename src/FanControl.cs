@@ -28,10 +28,7 @@ namespace NitroControleLite {
     static class FanControl {
         const string GetName = "GetGamingFanBehavior", SetName = "SetGamingFanBehavior";
         const ulong AutoPayload = 0x410009UL, MaxPayload = 0x820009UL;
-        public static bool Compatible(Reading r) {
-            return r != null && r.Model == "Nitro ANV15-52" && r.Bios == "V1.60" &&
-                String.Equals(r.Instance, @"ACPI\PNP0C14\APGe_0", StringComparison.OrdinalIgnoreCase);
-        }
+        public static bool Compatible(Reading r) { return r != null && FanControlUniversal.HasAcerWmi(); }
         static ManagementObject Locate(Reading r) {
             if(!Compatible(r)) throw new InvalidOperationException("Modelo ou BIOS não validado para ventoinhas.");
             using(var search = new ManagementObjectSearcher(@"root\WMI", "SELECT * FROM AcerGamingFunction"))

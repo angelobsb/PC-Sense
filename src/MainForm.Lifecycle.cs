@@ -43,13 +43,13 @@ namespace NitroControleLite {
                 if(last != null) {
                     if(!logon)await Task.Delay(500);
                     if(IsDisposed||Disposing)return;
-                    stageStart=SmartNow;await RefreshKeyboard();
+                    stageStart=SmartNow;if(FanControlUniversal.HasAcerWmi()) await RefreshKeyboard();
                     DiagnosticLog.Write("START_STAGE","teclado ms="+((SmartNow-stageStart)*1000).ToString("0",CultureInfo.InvariantCulture));
                     if(!logon)await Task.Delay(500);
                     if(IsDisposed||Disposing)return;
-                    stageStart=SmartNow;await RefreshFans();
+                    stageStart=SmartNow;if(FanControlUniversal.HasAcerWmi()) await RefreshFans();
                     DiagnosticLog.Write("START_STAGE","modo ventoinhas ms="+((SmartNow-stageStart)*1000).ToString("0",CultureInfo.InvariantCulture));
-                    ConfirmFirmwarePreferences();
+                    if(FanControlUniversal.HasAcerWmi()) ConfirmFirmwarePreferences();
                 }
                 if(IsDisposed || Disposing) return;
                 if(!logon)await Task.Delay(500);
@@ -161,8 +161,8 @@ namespace NitroControleLite {
                 bool resume = !manualPause && (monitorEnabled || retryMonitor || last == null);
                 await ExecuteBattery(null);
                 if(last != null) {
-                    await RefreshKeyboard();
-                    await RefreshFans();
+                    if(FanControlUniversal.HasAcerWmi()) await RefreshKeyboard();
+                    if(FanControlUniversal.HasAcerWmi()) await RefreshFans();
                     if(resume && !monitorEnabled) await StartMonitor();
                 }
             });
