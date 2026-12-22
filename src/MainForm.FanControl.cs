@@ -123,7 +123,7 @@ namespace NitroControleLite {
             }
             if(smartCustomOwned) {
                 if(fanInfo!=null&&(fanInfo.IsMode(1)||fanInfo.IsMode(2)))smartCustomOwned=false;
-                else if(!await RestoreCustomSafe() && FanControlUniversal.HasAcerWmi())MessageBox.Show(this,"Não foi possível restaurar modo nativo. Interrompa a carga e desligue se necessário.","PC Sense",MessageBoxButtons.OK,MessageBoxIcon.Warning);
+                else if(!await RestoreCustomSafe())MessageBox.Show(this,"Não foi possível restaurar modo nativo. Interrompa a carga e desligue se necessário.","PC Sense",MessageBoxButtons.OK,MessageBoxIcon.Warning);
             }
         }
         static int? ReadTemperatureValue(string value) {
