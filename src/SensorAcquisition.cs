@@ -216,13 +216,12 @@ namespace NitroControleLite {
             return batch;
         }
     
-    public static SensorBatch ReadUniversal(Reading identity)
+        public static SensorBatch ReadUniversal(Reading identity)
     {
         SensorBatch batch = new SensorBatch();
         try
         {
             NitroSenseLite.Hardware.Providers.LhmProvider lhm = NitroSenseLite.Hardware.Providers.LhmProvider.Instance;
-            lhm.UpdateAll();
             NitroSenseLite.Hardware.Interfaces.IGpuTelemetry gpu = (NitroSenseLite.Hardware.Interfaces.IGpuTelemetry)lhm;
 
             float? cpuTemp = null, cpuLoad = null;
@@ -257,15 +256,9 @@ namespace NitroControleLite {
             batch.TemperatureTick = System.Diagnostics.Stopwatch.GetTimestamp();
             batch.GpuTemperatureTick = batch.TemperatureTick;
             batch.ThermalReadPerformed = true;
-            batch.ThermalMs = 1;
-            batch.CpuReadMs = 1;
-            batch.GpuReadMs = 1;
+            batch.ThermalMs = 1; batch.CpuReadMs = 1; batch.GpuReadMs = 1;
         }
-        catch
-        {
-            batch.AcerError = "";
-            batch.GpuSource = "LHM_ERR";
-        }
+        catch { batch.AcerError = ""; batch.GpuSource = "LHM_ERR"; }
         return batch;
     }
 }
