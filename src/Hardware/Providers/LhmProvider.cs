@@ -31,7 +31,7 @@ namespace NitroSenseLite.Hardware.Providers
         private IHardware memory;
         private IHardware motherboard;
 
-        private LhmProvider()
+        public LhmProvider()
         {
             try
             {
@@ -71,12 +71,8 @@ namespace NitroSenseLite.Hardware.Providers
             if (root == null) yield break;
             yield return root;
             if (root.SubHardware != null)
-            {
                 foreach (IHardware sub in root.SubHardware)
-                {
                     foreach (IHardware deep in Walk(sub)) yield return deep;
-                }
-            }
         }
 
         private static ISensor FindSensor(IHardware root, SensorType type, string nameContains)
@@ -84,19 +80,11 @@ namespace NitroSenseLite.Hardware.Providers
             if (root == null) return null;
             root.Update();
             foreach (IHardware h in Walk(root))
-            {
                 foreach (ISensor s in h.Sensors)
-                {
                     if (s.SensorType == type && s.Value.HasValue)
-                    {
                         if (String.IsNullOrEmpty(nameContains) ||
                             (s.Name != null && s.Name.IndexOf(nameContains, StringComparison.OrdinalIgnoreCase) >= 0))
-                        {
                             return s;
-                        }
-                    }
-                }
-            }
             return null;
         }
 
@@ -175,9 +163,20 @@ namespace NitroSenseLite.Hardware.Providers
             ISensor s = FindSensor(cpu, SensorType.Fan, null)
                      ?? FindSensor(motherboard, SensorType.Fan, null);
             if (s != null && s.Value.HasValue && s.Value.Value > 0) return s.Value;
+            return ReadWin32FanRpm();
+        }
+
+        public float? GetGpuFanRpm()
+        {
+            ISensor s = FindSensor(gpu, SensorType.Fan, null);
+            return s != null && s.Value.HasValue && s.Value.Value > 0 ? s.Value : (float?)null;
+        }
+
+        private static float? ReadWin32FanRpm()
+        {
             try
             {
-                using (ManagementObjectSearcher wmi = new ManagementObjectSearcher("root\\CIMV2", "SELECT DesiredSpeed FROM Win32_Fan"))
+                using (ManagementObjectSearcher wmi = new ManagementObjectSearcher("root\\CIMV2", "SELECT DesiredSpeed, ActiveCooling FROM Win32_Fan"))
                 {
                     foreach (ManagementObject o in wmi.Get())
                     {
@@ -194,12 +193,6 @@ namespace NitroSenseLite.Hardware.Providers
             return null;
         }
 
-        public float? GetGpuFanRpm()
-        {
-            ISensor s = FindSensor(gpu, SensorType.Fan, null);
-            return s != null && s.Value.HasValue && s.Value.Value > 0 ? s.Value : (float?)null;
-        }
-
         public float? GetRamUsedGb()
         {
             ISensor used = FindSensor(memory, SensorType.Data, "Memory Used");
@@ -207,14 +200,12 @@ namespace NitroSenseLite.Hardware.Providers
             try
             {
                 using (ManagementObjectSearcher wmi = new ManagementObjectSearcher("root\\CIMV2", "SELECT TotalVisibleMemorySize,FreePhysicalMemory FROM Win32_OperatingSystem"))
-                {
                     foreach (ManagementObject o in wmi.Get())
                     {
                         double totalKb = Convert.ToDouble(o["TotalVisibleMemorySize"], CultureInfo.InvariantCulture);
                         double freeKb = Convert.ToDouble(o["FreePhysicalMemory"], CultureInfo.InvariantCulture);
                         return (float)((totalKb - freeKb) / 1024.0 / 1024.0);
                     }
-                }
             }
             catch { }
             return null;
@@ -229,13 +220,11 @@ namespace NitroSenseLite.Hardware.Providers
             try
             {
                 using (ManagementObjectSearcher wmi = new ManagementObjectSearcher("root\\CIMV2", "SELECT TotalVisibleMemorySize FROM Win32_OperatingSystem"))
-                {
                     foreach (ManagementObject o in wmi.Get())
                     {
                         double totalKb = Convert.ToDouble(o["TotalVisibleMemorySize"], CultureInfo.InvariantCulture);
                         return (float)(totalKb / 1024.0 / 1024.0);
                     }
-                }
             }
             catch { }
             return null;

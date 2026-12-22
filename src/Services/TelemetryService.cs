@@ -12,7 +12,7 @@ namespace NitroSenseLite.Services
 
         public TelemetryService()
         {
-            LhmProvider lhm = new LhmProvider();
+            LhmProvider lhm = LhmProvider.Instance;
             Cpu = lhm;
             Gpu = lhm;
             AcerWmiFanControl acer = new AcerWmiFanControl();

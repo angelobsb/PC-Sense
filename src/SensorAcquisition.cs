@@ -216,7 +216,7 @@ namespace NitroControleLite {
             return batch;
         }
     
-        public static SensorBatch ReadUniversal(Reading identity)
+            public static SensorBatch ReadUniversal(Reading identity)
     {
         SensorBatch batch = new SensorBatch();
         try
@@ -252,7 +252,6 @@ namespace NitroControleLite {
             batch.GpuDormant = false;
             batch.GpuSource = "LibreHardwareMonitor";
             batch.AcerError = "";
-            batch.RawSensors = new string[0];
             batch.ObservedMode = null;
             batch.TemperatureTick = System.Diagnostics.Stopwatch.GetTimestamp();
             batch.GpuTemperatureTick = batch.TemperatureTick;
