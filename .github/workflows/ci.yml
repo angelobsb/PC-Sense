@@ -52,7 +52,7 @@ jobs:
           Write-Host "ZIP SHA256: $hash"
       - name: Reter pacote de teste
         if: github.event_name == 'push' && startsWith(github.ref, 'refs/heads/experiment/v')
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: NitroSenseLite-candidato
           path: ${{ runner.temp }}/nitro-dashboard-out/*
