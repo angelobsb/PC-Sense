@@ -44,7 +44,7 @@ namespace NitroSenseLite.Hardware.Providers
                     IsMemoryEnabled = true,
                     IsStorageEnabled = true,
                     IsNetworkEnabled = true,
-                    IsPowerMonitorEnabled = true
+                    
                 };
                 computer.Open();
                 Discover();
