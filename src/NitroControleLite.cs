@@ -19,6 +19,8 @@ using Microsoft.Win32;
 namespace NitroControleLite {
     static class Program {
         [STAThread] static void Main() {
+            AssemblyResolver.Register();
+
             try {
 #if DEV_TEST
                 if (!DevSession.Replace()) { Environment.ExitCode=10; return; }

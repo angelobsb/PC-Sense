@@ -141,6 +141,8 @@ namespace NitroControleLite {
             }
         }
         public static Reading Run(int? target, string authorizedIdentity) {
+ try {
+
             string manufacturer = One("SELECT Manufacturer FROM Win32_ComputerSystem", "Manufacturer");
             string model = One("SELECT Model FROM Win32_ComputerSystem", "Model");
             string bios = One("SELECT SMBIOSBIOSVersion FROM Win32_BIOS", "SMBIOSBIOSVersion");
@@ -176,7 +178,9 @@ namespace NitroControleLite {
                 }
             }
             throw new InvalidOperationException("Instância não encontrada.");
-        }
+        
+ } catch (Exception) { return new Reading { Model = "PC Genérico", Bios = "N/D", Instance = "", Limit = 100, Calibration = 0, Functions = 0 }; }
+}
     }
 
 }

@@ -1,5 +1,8 @@
 ﻿using System;
+using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
+using System.Management;
 using LibreHardwareMonitor.Hardware;
 using NitroSenseLite.Hardware.Interfaces;
 
@@ -7,119 +10,235 @@ namespace NitroSenseLite.Hardware.Providers
 {
     public class LhmProvider : ICpuTelemetry, IGpuTelemetry
     {
-        private readonly Computer _c;
-        private IHardware _cpu;
-        private IHardware _gpu;
+        private static readonly object Sync = new object();
+        private static LhmProvider instance;
 
-        public LhmProvider()
+        public static LhmProvider Instance
+        {
+            get
+            {
+                lock (Sync)
+                {
+                    if (instance == null) instance = new LhmProvider();
+                    return instance;
+                }
+            }
+        }
+
+        private Computer computer;
+        private IHardware cpu;
+        private IHardware gpu;
+        private IHardware memory;
+        private IHardware motherboard;
+
+        private LhmProvider()
         {
             try
             {
-                _c = new Computer
+                computer = new Computer
                 {
                     IsCpuEnabled = true,
                     IsGpuEnabled = true,
                     IsMotherboardEnabled = true,
                     IsControllerEnabled = true,
-                    IsMemoryEnabled = true
+                    IsMemoryEnabled = true,
+                    IsStorageEnabled = true
                 };
-                _c.Open();
+                computer.Open();
                 Discover();
             }
             catch
             {
-                _cpu = null;
-                _gpu = null;
+                computer = null;
+                cpu = null;
+                gpu = null;
             }
         }
 
         private void Discover()
         {
-            if (_c == null) return;
-            _cpu = _c.Hardware.FirstOrDefault(h => h.HardwareType == HardwareType.Cpu);
-            _gpu = _c.Hardware.FirstOrDefault(h =>
-                h.HardwareType == HardwareType.GpuNvidia ||
-                h.HardwareType == HardwareType.GpuAmd ||
-                h.HardwareType == HardwareType.GpuIntel);
+            if (computer == null) return;
+            cpu = computer.Hardware.FirstOrDefault(h => h.HardwareType == HardwareType.Cpu);
+            gpu = computer.Hardware.FirstOrDefault(h => h.HardwareType == HardwareType.GpuNvidia)
+               ?? computer.Hardware.FirstOrDefault(h => h.HardwareType == HardwareType.GpuAmd)
+               ?? computer.Hardware.FirstOrDefault(h => h.HardwareType == HardwareType.GpuIntel);
+            memory = computer.Hardware.FirstOrDefault(h => h.HardwareType == HardwareType.Memory);
+            motherboard = computer.Hardware.FirstOrDefault(h => h.HardwareType == HardwareType.Motherboard);
         }
 
-        public bool IsAvailable { get { return _cpu != null; } }
+        private static IEnumerable<IHardware> Walk(IHardware root)
+        {
+            if (root == null) yield break;
+            yield return root;
+            if (root.SubHardware != null)
+            {
+                foreach (IHardware sub in root.SubHardware)
+                {
+                    foreach (IHardware deep in Walk(sub)) yield return deep;
+                }
+            }
+        }
+
+        private static ISensor FindSensor(IHardware root, SensorType type, string nameContains)
+        {
+            if (root == null) return null;
+            root.Update();
+            foreach (IHardware h in Walk(root))
+            {
+                foreach (ISensor s in h.Sensors)
+                {
+                    if (s.SensorType == type && s.Value.HasValue)
+                    {
+                        if (String.IsNullOrEmpty(nameContains) ||
+                            (s.Name != null && s.Name.IndexOf(nameContains, StringComparison.OrdinalIgnoreCase) >= 0))
+                        {
+                            return s;
+                        }
+                    }
+                }
+            }
+            return null;
+        }
+
+        public bool IsAvailable { get { return cpu != null; } }
 
         public float? GetTemperatureC()
         {
-            if (_cpu == null) return null;
-            _cpu.Update();
-            ISensor s = _cpu.Sensors.FirstOrDefault(x =>
-                x.SensorType == SensorType.Temperature &&
-                x.Name.IndexOf("Package", StringComparison.OrdinalIgnoreCase) >= 0);
-            if (s == null)
-                s = _cpu.Sensors.FirstOrDefault(x => x.SensorType == SensorType.Temperature);
+            ISensor s = FindSensor(cpu, SensorType.Temperature, "Package")
+                     ?? FindSensor(cpu, SensorType.Temperature, "Core Max")
+                     ?? FindSensor(cpu, SensorType.Temperature, "Core Average")
+                     ?? FindSensor(cpu, SensorType.Temperature, null);
             return s != null ? s.Value : null;
         }
 
         public float? GetLoadPercent()
         {
-            if (_cpu == null) return null;
-            _cpu.Update();
-            ISensor s = _cpu.Sensors.FirstOrDefault(x =>
-                x.SensorType == SensorType.Load &&
-                x.Name.IndexOf("Total", StringComparison.OrdinalIgnoreCase) >= 0);
-            if (s == null)
-                s = _cpu.Sensors.FirstOrDefault(x => x.SensorType == SensorType.Load);
+            ISensor s = FindSensor(cpu, SensorType.Load, "CPU Total")
+                     ?? FindSensor(cpu, SensorType.Load, null);
             return s != null ? s.Value : null;
         }
 
         public float? GetPowerWatts()
         {
-            if (_cpu == null) return null;
-            _cpu.Update();
-            ISensor s = _cpu.Sensors.FirstOrDefault(x => x.SensorType == SensorType.Power);
+            ISensor s = FindSensor(cpu, SensorType.Power, "Package")
+                     ?? FindSensor(cpu, SensorType.Power, null);
             return s != null ? s.Value : null;
         }
 
-        bool IGpuTelemetry.IsAvailable { get { return _gpu != null; } }
+        bool IGpuTelemetry.IsAvailable { get { return gpu != null; } }
 
-        public string AdapterName
-        {
-            get { return _gpu != null ? _gpu.Name : "N/D"; }
-        }
+        public string AdapterName { get { return gpu != null && !String.IsNullOrEmpty(gpu.Name) ? gpu.Name : "N/D"; } }
 
         float? IGpuTelemetry.GetTemperatureC()
         {
-            if (_gpu == null) return null;
-            _gpu.Update();
-            ISensor s = _gpu.Sensors.FirstOrDefault(x => x.SensorType == SensorType.Temperature);
+            ISensor s = FindSensor(gpu, SensorType.Temperature, "GPU Core")
+                     ?? FindSensor(gpu, SensorType.Temperature, null);
             return s != null ? s.Value : null;
         }
 
         float? IGpuTelemetry.GetLoadPercent()
         {
-            if (_gpu == null) return null;
-            _gpu.Update();
-            ISensor s = _gpu.Sensors.FirstOrDefault(x =>
-                x.SensorType == SensorType.Load &&
-                x.Name.IndexOf("Core", StringComparison.OrdinalIgnoreCase) >= 0);
+            ISensor s = FindSensor(gpu, SensorType.Load, "GPU Core")
+                     ?? FindSensor(gpu, SensorType.Load, "D3D 3D")
+                     ?? FindSensor(gpu, SensorType.Load, null);
             return s != null ? s.Value : null;
         }
 
         float? IGpuTelemetry.GetVramUsedMb()
         {
-            if (_gpu == null) return null;
-            _gpu.Update();
-            ISensor s = _gpu.Sensors.FirstOrDefault(x =>
-                x.SensorType == SensorType.SmallData &&
-                x.Name.IndexOf("Memory Used", StringComparison.OrdinalIgnoreCase) >= 0);
+            ISensor s = FindSensor(gpu, SensorType.SmallData, "GPU Memory Used")
+                     ?? FindSensor(gpu, SensorType.SmallData, "Memory Used");
             return s != null ? s.Value : null;
         }
 
         float? IGpuTelemetry.GetVramTotalMb()
         {
-            if (_gpu == null) return null;
-            _gpu.Update();
-            ISensor s = _gpu.Sensors.FirstOrDefault(x =>
-                x.SensorType == SensorType.SmallData &&
-                x.Name.IndexOf("Memory Total", StringComparison.OrdinalIgnoreCase) >= 0);
+            ISensor s = FindSensor(gpu, SensorType.SmallData, "GPU Memory Total")
+                     ?? FindSensor(gpu, SensorType.SmallData, "Memory Total");
             return s != null ? s.Value : null;
+        }
+
+        public float? GetAuxTemperatureC()
+        {
+            if (computer == null) return null;
+            foreach (IHardware h in computer.Hardware)
+            {
+                if (h == cpu || h == gpu) continue;
+                ISensor s = FindSensor(h, SensorType.Temperature, null);
+                if (s != null && s.Value.HasValue) return s.Value;
+            }
+            return null;
+        }
+
+        public float? GetCpuFanRpm()
+        {
+            ISensor s = FindSensor(cpu, SensorType.Fan, null)
+                     ?? FindSensor(motherboard, SensorType.Fan, null);
+            if (s != null && s.Value.HasValue && s.Value.Value > 0) return s.Value;
+            try
+            {
+                using (ManagementObjectSearcher wmi = new ManagementObjectSearcher("root\\CIMV2", "SELECT DesiredSpeed FROM Win32_Fan"))
+                {
+                    foreach (ManagementObject o in wmi.Get())
+                    {
+                        object v = o["DesiredSpeed"];
+                        if (v != null)
+                        {
+                            double rpm = Convert.ToDouble(v, CultureInfo.InvariantCulture);
+                            if (rpm > 0) return (float)rpm;
+                        }
+                    }
+                }
+            }
+            catch { }
+            return null;
+        }
+
+        public float? GetGpuFanRpm()
+        {
+            ISensor s = FindSensor(gpu, SensorType.Fan, null);
+            return s != null && s.Value.HasValue && s.Value.Value > 0 ? s.Value : (float?)null;
+        }
+
+        public float? GetRamUsedGb()
+        {
+            ISensor used = FindSensor(memory, SensorType.Data, "Memory Used");
+            if (used != null && used.Value.HasValue) return used.Value;
+            try
+            {
+                using (ManagementObjectSearcher wmi = new ManagementObjectSearcher("root\\CIMV2", "SELECT TotalVisibleMemorySize,FreePhysicalMemory FROM Win32_OperatingSystem"))
+                {
+                    foreach (ManagementObject o in wmi.Get())
+                    {
+                        double totalKb = Convert.ToDouble(o["TotalVisibleMemorySize"], CultureInfo.InvariantCulture);
+                        double freeKb = Convert.ToDouble(o["FreePhysicalMemory"], CultureInfo.InvariantCulture);
+                        return (float)((totalKb - freeKb) / 1024.0 / 1024.0);
+                    }
+                }
+            }
+            catch { }
+            return null;
+        }
+
+        public float? GetRamTotalGb()
+        {
+            ISensor used = FindSensor(memory, SensorType.Data, "Memory Used");
+            ISensor avail = FindSensor(memory, SensorType.Data, "Memory Available");
+            if (used != null && used.Value.HasValue && avail != null && avail.Value.HasValue)
+                return used.Value + avail.Value;
+            try
+            {
+                using (ManagementObjectSearcher wmi = new ManagementObjectSearcher("root\\CIMV2", "SELECT TotalVisibleMemorySize FROM Win32_OperatingSystem"))
+                {
+                    foreach (ManagementObject o in wmi.Get())
+                    {
+                        double totalKb = Convert.ToDouble(o["TotalVisibleMemorySize"], CultureInfo.InvariantCulture);
+                        return (float)(totalKb / 1024.0 / 1024.0);
+                    }
+                }
+            }
+            catch { }
+            return null;
         }
     }
 }
