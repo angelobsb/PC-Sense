@@ -232,8 +232,8 @@ namespace NitroControleLite {
             try { cpuLoad = lhm.GetLoadPercent(); } catch { }
             try { gpuTemp = gpu.GetTemperatureC(); } catch { }
             try { gpuLoad = gpu.GetLoadPercent(); } catch { }
-            try { cpuFan = lhm.GetCpuFanRpm(); } catch { }
-            try { gpuFan = lhm.GetGpuFanRpm(); } catch { }
+            try { cpuFan = FanControlUniversal.GetCpuFanRpm(); } catch { }
+            try { gpuFan = FanControlUniversal.GetGpuFanRpm(); } catch { }
             try { auxTemp = lhm.GetAuxTemperatureC(); } catch { }
 
             batch.Values[0] = cpuTemp.HasValue ? Math.Round(cpuTemp.Value).ToString(CultureInfo.InvariantCulture) + " °C" : "Não disponível";

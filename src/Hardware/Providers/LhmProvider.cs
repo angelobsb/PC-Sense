@@ -176,8 +176,7 @@ namespace NitroSenseLite.Hardware.Providers
         {
             try
             {
-                using (ManagementObjectSearcher wmi = new ManagementObjectSearcher("root\\CIMV2", "SELECT DesiredSpeed, ActiveCooling FROM Win32_Fan"))
-                {
+                using (ManagementObjectSearcher wmi = new ManagementObjectSearcher("root\\CIMV2", "SELECT DesiredSpeed FROM Win32_Fan"))
                     foreach (ManagementObject o in wmi.Get())
                     {
                         object v = o["DesiredSpeed"];
@@ -187,7 +186,6 @@ namespace NitroSenseLite.Hardware.Providers
                             if (rpm > 0) return (float)rpm;
                         }
                     }
-                }
             }
             catch { }
             return null;
