@@ -138,6 +138,8 @@ namespace NitroControleLite {
         }
         static double Elapsed(long tick){return (System.Diagnostics.Stopwatch.GetTimestamp()-tick)*1000.0/System.Diagnostics.Stopwatch.Frequency;}
         public static SensorBatch Read(Reading identity,bool allowNvml,bool reuseNvml=false,bool splitCpu=false,int thermalPeriod=1000,bool compareGpu=false) {
+        if (identity == null || identity.Model == "PC Genérico" || !FanControlUniversal.HasAcerWmi()) return ReadUniversal(identity);
+
     if (identity != null && identity.Model == "PC Genérico") return ReadUniversal(identity);
 
             var batch = new SensorBatch();

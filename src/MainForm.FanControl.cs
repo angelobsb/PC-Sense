@@ -89,13 +89,13 @@ namespace NitroControleLite {
             if(!startupRunning&&!restoringSmart)CancelPendingSmart();
             if(!OnAc || !monitorEnabled || !FanControl.Compatible(last)) {
                 if(restoringSmart)return;
-                MessageBox.Show(this,!OnAc?"Conecte o carregador para ativar o modo Inteligente.":!monitorEnabled?"Ative a coleta de sensores para usar o modo Inteligente.":"Hardware não confirmado.","NitroSense Lite",MessageBoxButtons.OK,MessageBoxIcon.Information);return;
+                MessageBox.Show(this,!OnAc?"Conecte o carregador para ativar o modo Inteligente.":!monitorEnabled?"Ative a coleta de sensores para usar o modo Inteligente.":FanControlUniversal.HasAcerWmi() ? "Hardware não confirmado." : "Controle de ventoinha indisponível neste PC (somente monitoramento).","PC Sense",MessageBoxButtons.OK,MessageBoxIcon.Information);return;
             }
             await RefreshFans();
             if(IsDisposed || Disposing || exitRequested)return;
             if(!OnAc || fanInfo==null || (!fanInfo.IsMode(1) && !fanInfo.IsMode(2))) {
                 if(restoringSmart)return;
-                MessageBox.Show(this,!OnAc?"Conecte o carregador para ativar o modo Inteligente.":"Modo Auto ou Máximo não confirmado pelo firmware. "+fanError,"NitroSense Lite",MessageBoxButtons.OK,MessageBoxIcon.Warning);return;
+                MessageBox.Show(this,!OnAc?"Conecte o carregador para ativar o modo Inteligente.":"Modo Auto ou Máximo não confirmado pelo firmware. "+fanError,"PC Sense",MessageBoxButtons.OK,MessageBoxIcon.Warning);return;
             }
             if(restoringSmart && (pendingSmartUntil<=0||SmartNow>pendingSmartUntil||!WantsSmart(prefs)||
                !monitorEnabled||!FanControl.Compatible(last)||last.Calibration!=0||
@@ -123,7 +123,7 @@ namespace NitroControleLite {
             }
             if(smartCustomOwned) {
                 if(fanInfo!=null&&(fanInfo.IsMode(1)||fanInfo.IsMode(2)))smartCustomOwned=false;
-                else if(!await RestoreCustomSafe())MessageBox.Show(this,"Não foi possível restaurar modo nativo. Interrompa a carga e desligue se necessário.","NitroSense Lite",MessageBoxButtons.OK,MessageBoxIcon.Warning);
+                else if(!await RestoreCustomSafe() && FanControlUniversal.HasAcerWmi())MessageBox.Show(this,"Não foi possível restaurar modo nativo. Interrompa a carga e desligue se necessário.","PC Sense",MessageBoxButtons.OK,MessageBoxIcon.Warning);
             }
         }
         static int? ReadTemperatureValue(string value) {
@@ -390,7 +390,7 @@ namespace NitroControleLite {
 
         async Task RefreshFans() {
             if(IsDisposed || Disposing) return;
-            if(!FanControl.Compatible(last)) { fanInfo=null; fanError="Hardware não confirmado."; PaintFanControls(false); return; }
+            if(!FanControl.Compatible(last)) { fanInfo=null; fanError=FanControlUniversal.HasAcerWmi() ? "Hardware não confirmado." : "Controle de ventoinha indisponível neste PC (somente monitoramento)."; PaintFanControls(false); return; }
             Reading identity=last;
             try { fanInfo=await Task.Run(()=>FanControl.Read(identity)); fanError=""; }
             catch(Exception ex) { fanInfo=null; fanError=ex.Message; DiagnosticLog.Write("FAN_READ_ERROR",ex.Message); }
@@ -399,7 +399,7 @@ namespace NitroControleLite {
         async Task ChangeFanMode(int target, bool showWarning = true) {
             if(!FanControl.Compatible(last) || fanInfo==null || busy || sensorBusy || (target!=1 && target!=2)) return;
             if(target==2 && SystemInformation.PowerStatus.PowerLineStatus!=PowerLineStatus.Online) {
-                if(showWarning)MessageBox.Show(this,"Conecte o carregador para ativar o modo Máximo.","NitroSense Lite",MessageBoxButtons.OK,MessageBoxIcon.Information);return;
+                if(showWarning)MessageBox.Show(this,"Conecte o carregador para ativar o modo Máximo.","PC Sense",MessageBoxButtons.OK,MessageBoxIcon.Information);return;
             }
             Reading identity=last;
             ulong expected=fanInfo.Raw;
@@ -424,7 +424,7 @@ namespace NitroControleLite {
                         if(String.IsNullOrEmpty(failure)) failure="Leitura final não confirmou o modo solicitado.";
                         operationStatus="Ventoinhas: "+failure;
                         fanError=failure;
-                        if(showWarning) MessageBox.Show(this,"Modo não confirmado. "+failure+"\r\nVerifique a refrigeração antes de usar o computador sob carga.","NitroSense Lite",MessageBoxButtons.OK,MessageBoxIcon.Warning);
+                        if(showWarning) MessageBox.Show(this,"Modo não confirmado. "+failure+"\r\nVerifique a refrigeração antes de usar o computador sob carga.","PC Sense",MessageBoxButtons.OK,MessageBoxIcon.Warning);
                     }
                 }
             } finally {

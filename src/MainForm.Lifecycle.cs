@@ -174,7 +174,7 @@ namespace NitroControleLite {
 #endif
         async void ExitApp() {
             if(loginBusy || safetyPending || startupRunning || busy || sensorBusy || userActionPending) {
-                MessageBox.Show("Aguarde a conclusão da comunicação com o hardware.", "NitroSense Lite", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                MessageBox.Show("Aguarde a conclusão da comunicação com o hardware.", "PC Sense", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return;
             }
             bool previousMonitoring=monitorEnabled;
@@ -186,13 +186,13 @@ namespace NitroControleLite {
             Exception exitFailure=null;
             try {
                 Reading identity=last;
-                if(!FanControl.Compatible(identity))throw new InvalidOperationException("Hardware não confirmado.");
+                if(!FanControl.Compatible(identity)){ if(!FanControlUniversal.HasAcerWmi()) return true; throw new InvalidOperationException("Hardware não confirmado."); }
                 fanInfo=await Task.Run(()=>{
                     var observed=FanControl.Read(identity);
                     if(observed.IsMode(1))return observed;
                     if(!observed.IsMode(2)&&!(observed.IsMode(3)&&smartCustomOwned))
                         throw new InvalidOperationException("Modo externo ou misto não autorizado.");
-                    return FanControl.Write(identity,observed.Raw,1);
+                    if(!FanControl.Compatible(identity)) return true; return FanControl.Write(identity,observed.Raw,1);
                 });
                 if(fanInfo==null||!fanInfo.IsMode(1))throw new InvalidOperationException("Auto não confirmado.");
                 smartCustomOwned=false;
@@ -205,7 +205,7 @@ namespace NitroControleLite {
                 userActionPending=false;monitorEnabled=previousMonitoring;
                 if(monitorEnabled)monitorTimer.Start();
                 recoveryTimer.Start();RefreshUI();
-                MessageBox.Show(this,"Não foi possível confirmar o Auto da Acer. O aplicativo permanecerá aberto. "+exitFailure.Message,"NitroSense Lite",MessageBoxButtons.OK,MessageBoxIcon.Warning);return;
+                if (FanControlUniversal.HasAcerWmi()) { MessageBox.Show(this,"Não foi possível confirmar o Auto da Acer. O aplicativo permanecerá aberto. "+exitFailure.Message,"PC Sense",MessageBoxButtons.OK,MessageBoxIcon.Warning); return; }
             }
             await Task.Run(() => IndependentTemperatures.Close());
             SavePrediction(true);await Task.WhenAny(thermalStore.Pending,Task.Delay(1500));

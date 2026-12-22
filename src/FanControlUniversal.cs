@@ -6,6 +6,8 @@ namespace NitroControleLite
 {
     internal static class FanControlUniversal
     {
+        private static bool? _hasAcer;
+
         public static bool SupportsManualControl
         {
             get { return HasAcerWmi(); }
@@ -18,7 +20,7 @@ namespace NitroControleLite
                 if (HasAcerWmi()) return true;
                 try
                 {
-                    using (var s = new ManagementObjectSearcher("root\\CIMV2", "SELECT * FROM Win32_Fan"))
+                    using (ManagementObjectSearcher s = new ManagementObjectSearcher("root\\CIMV2", "SELECT * FROM Win32_Fan"))
                     {
                         if (s.Get().Count > 0) return true;
                     }
@@ -31,14 +33,19 @@ namespace NitroControleLite
 
         public static bool HasAcerWmi()
         {
+            if (_hasAcer.HasValue) return _hasAcer.Value;
             try
             {
-                using (var s = new ManagementObjectSearcher(@"root\WMI", "SELECT * FROM AcerGamingFunction"))
+                using (ManagementObjectSearcher s = new ManagementObjectSearcher(@"root\WMI", "SELECT * FROM AcerGamingFunction"))
                 {
-                    return s.Get().Count > 0;
+                    _hasAcer = s.Get().Count > 0;
                 }
             }
-            catch { return false; }
+            catch
+            {
+                _hasAcer = false;
+            }
+            return _hasAcer.Value;
         }
 
         public static int? GetCpuFanRpm()
@@ -47,7 +54,7 @@ namespace NitroControleLite
             if (rpm.HasValue) return (int)Math.Round(rpm.Value);
             try
             {
-                using (var s = new ManagementObjectSearcher("root\\CIMV2", "SELECT DesiredSpeed FROM Win32_Fan"))
+                using (ManagementObjectSearcher s = new ManagementObjectSearcher("root\\CIMV2", "SELECT DesiredSpeed FROM Win32_Fan"))
                 {
                     foreach (ManagementObject o in s.Get())
                     {
