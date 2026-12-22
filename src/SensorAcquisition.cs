@@ -223,25 +223,17 @@ namespace NitroControleLite {
         {
             NitroSenseLite.Hardware.Providers.LhmProvider lhm = NitroSenseLite.Hardware.Providers.LhmProvider.Instance;
             NitroSenseLite.Hardware.Interfaces.IGpuTelemetry gpu = (NitroSenseLite.Hardware.Interfaces.IGpuTelemetry)lhm;
-
-            float? cpuTemp = null, cpuLoad = null;
-            float? gpuTemp = null, gpuLoad = null;
-            float? cpuFan = null, gpuFan = null, auxTemp = null;
-
+            float? cpuTemp = null, cpuLoad = null, gpuTemp = null, gpuLoad = null, auxTemp = null;
             try { cpuTemp = lhm.GetTemperatureC(); } catch { }
             try { cpuLoad = lhm.GetLoadPercent(); } catch { }
             try { gpuTemp = gpu.GetTemperatureC(); } catch { }
             try { gpuLoad = gpu.GetLoadPercent(); } catch { }
-            try { cpuFan = FanControlUniversal.GetCpuFanRpm(); } catch { }
-            try { gpuFan = FanControlUniversal.GetGpuFanRpm(); } catch { }
             try { auxTemp = lhm.GetAuxTemperatureC(); } catch { }
-
             batch.Values[0] = cpuTemp.HasValue ? Math.Round(cpuTemp.Value).ToString(CultureInfo.InvariantCulture) + " °C" : "Não disponível";
             batch.Values[1] = gpuTemp.HasValue ? Math.Round(gpuTemp.Value).ToString(CultureInfo.InvariantCulture) + " °C" : "Não disponível";
             batch.Values[2] = auxTemp.HasValue ? Math.Round(auxTemp.Value).ToString(CultureInfo.InvariantCulture) + " °C" : "Não disponível";
-            batch.Values[3] = cpuFan.HasValue ? Math.Round(cpuFan.Value).ToString(CultureInfo.InvariantCulture) + " RPM" : "Não disponível";
-            batch.Values[4] = gpuFan.HasValue ? Math.Round(gpuFan.Value).ToString(CultureInfo.InvariantCulture) + " RPM" : "Não disponível";
-
+            batch.Values[3] = "Não disponível";
+            batch.Values[4] = "Não disponível";
             batch.CpuUsage = cpuLoad.HasValue ? cpuLoad.Value.ToString("0.0", CultureInfo.InvariantCulture) : "0.0";
             batch.GpuLoad = gpuLoad.HasValue ? (double?)gpuLoad.Value : (double?)0.0;
             batch.DashboardGpuLoad = batch.GpuLoad;
@@ -256,15 +248,9 @@ namespace NitroControleLite {
             batch.TemperatureTick = System.Diagnostics.Stopwatch.GetTimestamp();
             batch.GpuTemperatureTick = batch.TemperatureTick;
             batch.ThermalReadPerformed = true;
-            batch.ThermalMs = 1;
-            batch.CpuReadMs = 1;
-            batch.GpuReadMs = 1;
+            batch.ThermalMs = 1; batch.CpuReadMs = 1; batch.GpuReadMs = 1;
         }
-        catch
-        {
-            batch.AcerError = "";
-            batch.GpuSource = "LHM_ERR";
-        }
+        catch { batch.AcerError = ""; batch.GpuSource = "LHM_ERR"; }
         return batch;
     }
 }

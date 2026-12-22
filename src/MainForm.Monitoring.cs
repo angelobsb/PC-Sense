@@ -94,7 +94,7 @@ namespace NitroControleLite {
                 try { last=await Task.Run(()=>Hardware.Run(null,null)); }
                 catch(Exception) { last=null; keyboardInfo=null; }
                 if(IsDisposed || Disposing) return;
-                if(last!=null) {
+                if(last!=null && last.Model=="Nitro ANV15-52" && last.Bios=="V1.60") {
                     try { keyboardInfo=await Task.Run(()=>KeyboardControl.Read()); }
                     catch(Exception) { keyboardInfo=null; }
                 } else keyboardInfo=null;
@@ -218,7 +218,7 @@ namespace NitroControleLite {
         }
 
         async Task RefreshKeyboard() {
-            if(busy || sensorBusy || last == null) return;
+            if(busy || sensorBusy || last == null || last.Model != "Nitro ANV15-52" || last.Bios != "V1.60") return;
             sensorBusy = true;
             keyboardOperationState = "Sincronizando…";
             RefreshUI();

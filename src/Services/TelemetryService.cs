@@ -15,8 +15,7 @@ namespace NitroSenseLite.Services
             LhmProvider lhm = LhmProvider.Instance;
             Cpu = lhm;
             Gpu = lhm;
-            AcerWmiFanControl acer = new AcerWmiFanControl();
-            Fan = acer.IsAvailable ? (IFanControl)acer : new GenericWmiFanControl();
+            Fan = new GenericWmiFanControl();
             Battery = new WindowsBatteryTelemetry();
         }
     }

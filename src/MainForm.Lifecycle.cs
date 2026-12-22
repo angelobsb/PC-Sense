@@ -173,8 +173,6 @@ namespace NitroControleLite {
         }
 #endif
         async void ExitApp() {
-        if (!FanControlUniversal.HasAcerWmi()) { exitRequested = true; try { ReleaseNitroKey(); } catch { } Close(); return; }
-
             if(loginBusy || safetyPending || startupRunning || busy || sensorBusy || userActionPending) {
                 MessageBox.Show("Aguarde a conclusão da comunicação com o hardware.", "PC Sense", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return;
@@ -188,7 +186,7 @@ namespace NitroControleLite {
             Exception exitFailure=null;
             try {
                 Reading identity=last;
-                if(!FanControl.Compatible(identity) && FanControlUniversal.HasAcerWmi())throw new InvalidOperationException("Hardware não confirmado.");
+                if(!FanControl.Compatible(identity)) return;
                 fanInfo=await Task.Run(()=>{
                     var observed=FanControl.Read(identity);
                     if(observed.IsMode(1))return observed;
@@ -207,7 +205,7 @@ namespace NitroControleLite {
                 userActionPending=false;monitorEnabled=previousMonitoring;
                 if(monitorEnabled)monitorTimer.Start();
                 recoveryTimer.Start();RefreshUI();
-                MessageBox.Show(this,"Não foi possível confirmar o Auto da Acer. O aplicativo permanecerá aberto. "+exitFailure.Message,"PC Sense",MessageBoxButtons.OK,MessageBoxIcon.Warning);return;
+                exitRequested=true; Close(); return;
             }
             await Task.Run(() => IndependentTemperatures.Close());
             SavePrediction(true);await Task.WhenAny(thermalStore.Pending,Task.Delay(1500));
@@ -241,7 +239,7 @@ namespace NitroControleLite {
         }
 
         bool CanWriteBattery() {
-            return !busy && !sensorBusy && last != null && last.Calibration == 0 && FanControlUniversal.HasAcerWmi();
+            return !busy && !sensorBusy && last != null && last.Calibration == 0 ;
         }
         bool CanWriteKeyboard() {
             return !startupRunning && CanWriteBattery() && keyboardInfo != null && keyboardInfo.Supported;
