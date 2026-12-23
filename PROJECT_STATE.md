@@ -1,5 +1,5 @@
 ---
-version: 3.7.50
+version: 3.7.51
 ---
 
 # Estado do PC Sense
@@ -10,6 +10,8 @@ version: 3.7.50
 - Após autorização do usuário, o provedor Acer que não implementa escrita passou a retornar falha e o filtro de ventoinhas exige modelo, BIOS e instância específicos. O comportamento anterior e a correção foram testados com WMI simulada. Nenhum comando de hardware foi executado nesta revisão.
 - A leitura dos formatos compactos v3 e v4 compartilha a verificação de campos. Testes de caracterização cobrem formatos legados, ordem e mensagens de erro. A revisão integral do código permanece pendente, conforme [Revisão de código](docs/REVISAO_CODIGO.md).
 - A curva progressiva de ventoinhas agora tem testes simulados dos limites, emergências e redução gradual, integrados à validação Windows. A lógica de controle permanece inalterada; ainda não há validação física.
+
+- A revisão de encerramento e telemetria registrou pendências para PCs genéricos e sistemas com GPU híbrida. A remoção de duas condições constantes preserva o comportamento. Veja [Revisão de código](docs/REVISAO_CODIGO.md).
 
 ## Revisão local do PC Sense
 

@@ -34,3 +34,12 @@ Na base `609fbfa`, a [CI Windows](https://github.com/angelobsb/PCSense/actions/r
 A revisão integral permanece pendente para partes da interface, modelos térmicos e caminhos que dependem de hardware. O resultado da CI não comprova comportamento físico ou visual.
 
 Na continuação, foram examinadas a curva progressiva, a política de recuperação e as classes dos modelos e observadores térmicos. A curva não tinha testes diretos: foram acrescentadas verificações das faixas de temperatura, de leituras ausentes ou antigas, das situações de emergência e dos estágios de redução. Os ensaios são simulações e não alteram a política existente nem comprovam o comportamento físico das ventoinhas. Ainda faltam partes da interface e caminhos de hardware para completar a revisão.
+
+## Fluxos de interface e telemetria
+
+A inspeção de inicialização, encerramento e aquisição identificou dois pontos que exigem decisão antes de alterar comportamento:
+
+- `MainForm.Lifecycle.cs`: `ExitApp` interrompe timers e marca uma operação pendente antes de conferir a compatibilidade Acer. Em um PC genérico, o retorno antecipado pode deixar a instância aberta sem monitoramento e sem liberar a operação.
+- `GpuCpuTelemetry.cs`: a enumeração de adaptadores que alimenta o estado de energia da GPU NVIDIA aceita todo adaptador com nome e identificador. Uma GPU integrada pode causar ambiguidade ou ser identificada como NVIDIA. A validação precisa incluir um adaptador integrado sozinho e um sistema híbrido.
+
+Foram removidas duas condições constantes que não afetavam a execução. A consulta de nome da NVML e a seleção atual de adaptadores continuam com os mesmos resultados.

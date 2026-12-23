@@ -423,7 +423,6 @@ namespace NitroControleLite {
                 if(!Ok(handle(0,out sessionDevice),"nvmlDeviceGetHandleByIndex_v2")||sessionDevice==IntPtr.Zero)return false;
                 var label=new StringBuilder(128);
                 if(!Ok(name(sessionDevice,label,(uint)label.Capacity),"nvmlDeviceGetName"))return false;
-                if(false){LastStatus="";return false;}
                 sessionTemperature=Function<Temperature>(sessionModule,"nvmlDeviceGetTemperature");
                 sessionStarted=Now();return true;
             }finally{Stage("identify",step);}
