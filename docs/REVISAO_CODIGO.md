@@ -47,3 +47,11 @@ Foram removidas duas condições constantes que não afetavam a execução. A co
 Com autorização, o encerramento em PCs genéricos passou a executar a limpeza normal. A consulta de energia passou a considerar apenas adaptadores PCI NVIDIA e mantém a exigência de um único candidato. O teste automatizado cobre o filtro de identidade. O encerramento na interface e a leitura em um sistema híbrido real dependem de ensaio no Windows.
 
 Na análise dos provedores genéricos, foi removida uma função privada sem chamadas que consultava `Win32_Fan.DesiredSpeed`. Esse campo representa a velocidade solicitada. A leitura de RPM continua vindo de sensores identificados pelo LibreHardwareMonitor. Foram examinados também os caminhos de atualização das preferências, renderização dos gráficos e descarte de recursos na interface.
+
+## Inventário e validação final
+
+O inventário do aplicativo contém 43 fontes C#. O fluxo de compilação usa os arquivos `.cs` ativos, e o atualizador e o empacotamento também usam extensões explícitas. Quatro cópias antigas com sufixo `.bak_pc_sense` estavam versionadas e sem referências no repositório. Foram retiradas da árvore de trabalho e seguem disponíveis no histórico do Git.
+
+Os nomes históricos no Registro e no Agendador de Tarefas fazem parte dos contratos de compatibilidade com instalações existentes. A marca visível do aplicativo é PC Sense.
+
+A CI Windows verifica compilação e testes automatizados. A validação interativa de layout e DPI, encerramento, login, sensores e controle Acer exige um computador com Windows e, para os comandos de firmware, o equipamento compatível sob supervisão.
