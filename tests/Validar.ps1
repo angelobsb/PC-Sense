@@ -60,6 +60,11 @@ try {
     if ($LASTEXITCODE) { throw 'Build dos testes do provedor falhou' }
     & $providerTest
     if ($LASTEXITCODE) { throw 'Testes do provedor falharam' }
+    $acerTest = Join-Path $temp.FullName 'acer-fan-test.exe'
+    & $csc /nologo /target:exe /codepage:65001 "/out:$acerTest" 'Reading.cs' 'FanIdentity.cs' (Join-Path (Get-Location).Path 'Hardware\Interfaces\Interfaces.cs') (Join-Path (Get-Location).Path 'Hardware\Providers\AcerWmiFanControl.cs') (Join-Path $PSScriptRoot 'AcerFanControlTest.cs') (Join-Path $PSScriptRoot 'dotnet\acer\AcerFanFakes.cs')
+    if ($LASTEXITCODE) { throw 'Build dos testes de compatibilidade Acer falhou' }
+    & $acerTest
+    if ($LASTEXITCODE) { throw 'Testes de compatibilidade Acer falharam' }
     $loginTest = Join-Path $temp.FullName 'login-files-test.exe'
     & $csc /nologo /target:exe /codepage:65001 /r:System.Windows.Forms.dll /r:System.Drawing.dll /r:System.Runtime.Serialization.dll /r:Microsoft.CSharp.dll "/out:$loginTest" 'LoginTask.cs' (Join-Path $PSScriptRoot 'LoginFilesTest.cs')
     if ($LASTEXITCODE) { throw 'Build dos testes de arquivos de login falhou' }

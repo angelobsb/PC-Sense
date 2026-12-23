@@ -10,7 +10,7 @@ namespace NitroSenseLite.Hardware.Providers
         private const string ClassName = "AcerGamingFunction";
 
         public bool IsAvailable { get; private set; }
-        public bool SupportsManualControl { get { return IsAvailable; } }
+        public bool SupportsManualControl { get { return false; } }
 
         public AcerWmiFanControl()
         {
@@ -34,11 +34,9 @@ namespace NitroSenseLite.Hardware.Providers
 
         public bool SetDutyPercent(string fanName, int percent)
         {
-            if (!IsAvailable) return false;
-            try { return true; }
-            catch { return false; }
+            return false;
         }
 
-        public bool SetAutoMode() { return SetDutyPercent("CPU Fan", 100); }
+        public bool SetAutoMode() { return false; }
     }
 }

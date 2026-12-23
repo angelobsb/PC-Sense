@@ -2,6 +2,10 @@
 
 As pendências registradas em cada versão descrevem o momento da alteração. Consulte o [estado atual](PROJECT_STATE.md) para decisões de entrega.
 
+## 3.7.48 - Validar identidade e bloquear comandos Acer nao implementados
+
+- Validar identidade e bloquear comandos Acer nao implementados.
+
 ## 3.7.47 - Reduzir consultas repetidas na verificacao de versoes
 
 - Reduzir consultas repetidas na verificacao de versoes.

@@ -12,7 +12,7 @@ Windows Forms C# 5, .NET Framework 4.7.2, x64, System.Management/WMI, Win32 P/In
 | Hardware Acer | Hardware.cs: Reading, BatteryChargeTelemetry, Hardware; KeyboardControl.cs |
 | GPU/CPU | GpuCpuTelemetry.cs: GpuPowerState, CpuActivity; TemperatureSensors.cs: sensores independentes e NVML |
 | Coleta | SensorAcquisition.cs: AutomaticAcquisition, Sensors; Polling.cs: SensorPollScheduler, AdaptiveCadence |
-| Política e comandos | FanCurve.cs, FanControl.cs, SmartFanPolicy.cs: gate, política, verificação e fallback |
+| Política e comandos | FanCurve.cs, FanControl.cs, FanIdentity.cs, SmartFanPolicy.cs: identidade, política, verificação e fallback |
 | Modelos experimentais | ProcessContext.cs, PredictiveModels.cs, ThermalObservers.cs: observadores e predição |
 | Diagnóstico | Diagnostics.cs: DiagnosticLog e ProcessResourceLog |
 | Build e lançamento | tests/Validar.ps1 compila as fontes recursivamente e src/ABRIR_APP.cmd usa o mesmo validador |

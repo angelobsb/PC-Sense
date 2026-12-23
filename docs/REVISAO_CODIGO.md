@@ -20,9 +20,9 @@ Medição em Linux x86_64, Python 3.12.14 e Git 2.56.1, sem outros testes em exe
 
 Para repetir a comparação a partir da raiz, execute `python tests/benchmark_version_history.py --baseline 5d540c6`. O tempo mede a verificação da CI, incluindo processos Git locais. Não mede inicialização, consumo ou velocidade do aplicativo.
 
-## Possíveis problemas que dependem de decisão
+## Problemas Acer tratados com autorização
 
-- `AcerWmiFanControl.SetDutyPercent` pode retornar sucesso sem escrever no hardware. Na pesquisa estática não foi encontrado uso direto desse provedor. Alterar o retorno mudaria seu contrato e requer autorização e validação específicas.
-- `FanControl.Compatible` verifica a existência da interface Acer WMI, mas não confirma explicitamente modelo e BIOS. Há verificações adicionais nos caminhos de escrita, porém a abrangência do filtro merece investigação separada. Mudá-lo altera a disponibilidade de comandos.
+- `AcerWmiFanControl.SetDutyPercent` retornava sucesso sem escrever no hardware. Com autorização, o provedor passou a informar que não oferece controle manual e a retornar falha para os comandos não implementados.
+- `FanControl.Compatible` verificava a existência da interface Acer WMI sem confirmar explicitamente modelo e BIOS. Com autorização, o filtro passou a exigir o modelo ANV15-52, a BIOS V1.60 e a instância de firmware identificada, além da interface WMI.
 
-Nenhuma dessas hipóteses foi corrigida nesta revisão de preservação de comportamento. Testes físicos continuam sujeitos à identificação do equipamento e à supervisão previstas em [Segurança](../SECURITY.md).
+O comportamento anterior foi caracterizado com WMI simulada antes das mudanças. Os testes posteriores não acionam firmware. As alterações restringem comandos e podem tornar recursos indisponíveis em outros equipamentos ou versões de BIOS. A validação física continua pendente e sujeita à identificação do equipamento e à supervisão previstas em [Segurança](../SECURITY.md).

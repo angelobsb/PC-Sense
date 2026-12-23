@@ -19,8 +19,8 @@ Não existe garantia de obter todas as medições em qualquer hardware. Drivers 
 
 ## Achados prioritários
 
-1. `src/Hardware/Providers/AcerWmiFanControl.cs` anuncia controle manual quando a classe WMI existe. `SetDutyPercent` retorna sucesso sem escrever e `SetAutoMode` delega a esse método. Esse provedor aparece sem uso direto encontrado na pesquisa do código. Não deve ser integrado nem usado como evidência de controle até existir implementação e confirmação reais.
-2. `src/FanControl.cs` usa a presença de Acer WMI como critério de `Compatible`. A presença da classe não confirma modelo e BIOS, apesar de outras verificações de instância nos caminhos de escrita. O filtro deve exigir identidade e versão validadas antes de qualquer funcionalidade OEM.
+1. Na revisão original, `AcerWmiFanControl` anunciava controle manual e retornava sucesso sem escrita. Após autorização, o provedor informa que o controle não está implementado e retorna falha para comandos. Não foi encontrado uso direto desse provedor na pesquisa estática.
+2. Na revisão original, `FanControl.Compatible` verificava apenas a presença de Acer WMI. Após autorização, o filtro exige também o modelo ANV15-52, a BIOS V1.60 e a instância de firmware esperada. A verificação em equipamento real permanece pendente.
 3. Na revisão original, o provedor usava `Win32_Fan.DesiredSpeed` como RPM da CPU e atribuía a primeira ventoinha da placa-mãe à CPU. A coleta genérica atual exige um sensor com nome reconhecido. A correspondência ainda precisa de validação física.
 4. Na revisão original, `ReadUniversal` não atualizava o provedor. A coleta atual chama `LhmProvider.UpdateAll` antes de selecionar leituras. É necessário avaliar o impacto dessa atualização na GPU real.
 5. A revisão original encontrou uso de zero para leituras ausentes, inferência do estado da GPU pela temperatura e tempos fictícios. A coleta atual preserva ausência e estado desconhecido e mede a duração total. A implementação precisa de validação no Windows.
