@@ -52,7 +52,7 @@ namespace NitroControleLite {
             readonly ToolTip detailTip=new ToolTip { AutoPopDelay=15000,InitialDelay=400,ReshowDelay=100,ShowAlways=true };
             public SettingsDialog(MainForm owner){
                 this.owner=owner;
-                Text="NitroSense Lite — Configurações";Font=new Font(NitroTheme.Ui,10);
+                Text="PC Sense — Configurações";Font=new Font(NitroTheme.Ui,10);
                 AutoScaleDimensions=new SizeF(96,96);AutoScaleMode=AutoScaleMode.Dpi;
                 StartPosition=FormStartPosition.CenterParent;ShowInTaskbar=false;MinimizeBox=false;MaximizeBox=false;
                 // Fixed logical layout avoids scroll jumps and prevents shrinking below the content.
@@ -65,7 +65,7 @@ namespace NitroControleLite {
                 var headerRows=new TableLayoutPanel{Dock=DockStyle.Fill,ColumnCount=1,RowCount=2,Margin=Padding.Empty};
                 headerRows.RowStyles.Add(new RowStyle(SizeType.Absolute,35));headerRows.RowStyles.Add(new RowStyle(SizeType.Percent,100));
                 heading=LabelOf("Configurações",19,true);heading.Dock=DockStyle.Fill;
-                subtitle=LabelOf("NitroSense Lite  •  v"+DiagnosticLog.AppVersion,9,false);subtitle.Dock=DockStyle.Fill;
+                subtitle=LabelOf("PC Sense  •  v"+DiagnosticLog.AppVersion,9,false);subtitle.Dock=DockStyle.Fill;
                 headerRows.Controls.Add(heading,0,0);headerRows.Controls.Add(subtitle,0,1);
                 header.Controls.Add(headerRows);shell.Controls.Add(header,0,0);
                 body=new TableLayoutPanel{Dock=DockStyle.Fill,ColumnCount=2,RowCount=1,Margin=Padding.Empty};
@@ -249,7 +249,7 @@ namespace NitroControleLite {
                 if(actionBusy||!owner.preferencesAvailable||owner.exitRequested)return;
                 actionBusy=true;RefreshState();
                 try{await action();}
-                catch(Exception ex){DiagnosticLog.Write("SETTINGS_ERROR",ex.GetType().Name);if(!IsDisposed&&!Disposing)MessageBox.Show(this,ex.Message,"NitroSense Lite",MessageBoxButtons.OK,MessageBoxIcon.Warning);}
+                catch(Exception ex){DiagnosticLog.Write("SETTINGS_ERROR",ex.GetType().Name);if(!IsDisposed&&!Disposing)MessageBox.Show(this,ex.Message,"PC Sense",MessageBoxButtons.OK,MessageBoxIcon.Warning);}
                 finally{actionBusy=false;if(!IsDisposed&&!Disposing)RefreshState();}
             }
             public void RefreshState(){

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Linq;
@@ -37,7 +37,7 @@ namespace NitroControleLite {
             text += "\r\nLog: "+(DiagnosticLog.PathName??"Indisponível")+(String.IsNullOrEmpty(DiagnosticLog.Error)?"":" — "+DiagnosticLog.Error);
             if(!String.IsNullOrEmpty(fanError)) text += "\r\n" + fanError;
             if(!String.IsNullOrEmpty(operationStatus)) text += "\r\n\r\n" + operationStatus;
-            MessageBox.Show(SettingsOwner,text, "NitroSense Lite | Estado do hardware", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            MessageBox.Show(SettingsOwner,text, "PC Sense | Estado do hardware", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
 #if DEV_TEST
         internal static bool CpuOnlyTestSample(SensorBatch batch, int cpuMode, out int cpuRpm) {

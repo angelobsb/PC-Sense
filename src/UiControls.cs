@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Linq;
@@ -36,7 +36,7 @@ namespace NitroControleLite {
         }
     }
     sealed class FluentLogo : Control {
-        public FluentLogo(){AccessibleName="NitroSense Lite";SetStyle(ControlStyles.UserPaint|ControlStyles.AllPaintingInWmPaint|ControlStyles.OptimizedDoubleBuffer|ControlStyles.ResizeRedraw,true);}
+        public FluentLogo(){AccessibleName="PC Sense";SetStyle(ControlStyles.UserPaint|ControlStyles.AllPaintingInWmPaint|ControlStyles.OptimizedDoubleBuffer|ControlStyles.ResizeRedraw,true);}
         protected override void OnPaint(PaintEventArgs e){
             var g=e.Graphics;g.Clear(Parent==null?NitroTheme.Surface:Parent.BackColor);g.SmoothingMode=SmoothingMode.AntiAlias;
             float d=Math.Min(Width,Height);if(d<4)return;

@@ -1,4 +1,4 @@
-# NitroSense Lite
+# PC Sense
 
 Monitore temperaturas, ventoinhas, bateria e uso de recursos no Acer Nitro ANV15-52 com Windows 11 x64. Confira a [versão e as validações pendentes](PROJECT_STATE.md).
 

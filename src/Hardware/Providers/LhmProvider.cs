@@ -5,6 +5,7 @@ using System.Linq;
 using System.Management;
 using LibreHardwareMonitor.Hardware;
 using NitroSenseLite.Hardware.Interfaces;
+using NitroControleLite;
 
 namespace NitroSenseLite.Hardware.Providers
 {
@@ -61,9 +62,8 @@ namespace NitroSenseLite.Hardware.Providers
         {
             if (computer == null) return;
             cpu = computer.Hardware.FirstOrDefault(h => h.HardwareType == HardwareType.Cpu);
-            gpu = computer.Hardware.FirstOrDefault(h => h.HardwareType == HardwareType.GpuNvidia)
-               ?? computer.Hardware.FirstOrDefault(h => h.HardwareType == HardwareType.GpuAmd)
-               ?? computer.Hardware.FirstOrDefault(h => h.HardwareType == HardwareType.GpuIntel);
+            IHardware[] adapters = computer.Hardware.Where(h => h.HardwareType == HardwareType.GpuNvidia || h.HardwareType == HardwareType.GpuAmd || h.HardwareType == HardwareType.GpuIntel).ToArray();
+            gpu = adapters.Length == 1 ? adapters[0] : null;
             memory = computer.Hardware.FirstOrDefault(h => h.HardwareType == HardwareType.Memory);
             motherboard = computer.Hardware.FirstOrDefault(h => h.HardwareType == HardwareType.Motherboard);
         }
@@ -99,21 +99,30 @@ namespace NitroSenseLite.Hardware.Providers
             return null;
         }
 
+        private static SensorCandidate Select(IHardware root, SensorType type, string[] names, float min, float max)
+        {
+            var candidates = new List<SensorCandidate>();
+            foreach (IHardware hardware in Walk(root))
+                foreach (ISensor sensor in hardware.Sensors)
+                    if (sensor.SensorType == type) candidates.Add(new SensorCandidate(sensor.Name, sensor.Value));
+            return SensorSelection.Select(candidates, names, min, max);
+        }
+
+        public string CpuTemperatureSource { get; private set; }
+        public string GpuTemperatureSource { get; private set; }
+
         public bool IsAvailable { get { return cpu != null; } }
 
         public float? GetTemperatureC()
         {
-            ISensor s = FindSensor(cpu, SensorType.Temperature, "Package")
-                     ?? FindSensor(cpu, SensorType.Temperature, "Core Max")
-                     ?? FindSensor(cpu, SensorType.Temperature, "Core Average")
-                     ?? FindSensor(cpu, SensorType.Temperature, null);
+            SensorCandidate s = Select(cpu, SensorType.Temperature, new[] { "CPU Package", "Core Max", "Core Average" }, 1, 125);
+            CpuTemperatureSource = s == null ? null : s.Name;
             return s != null ? s.Value : null;
         }
 
         public float? GetLoadPercent()
         {
-            ISensor s = FindSensor(cpu, SensorType.Load, "CPU Total")
-                     ?? FindSensor(cpu, SensorType.Load, null);
+            SensorCandidate s = Select(cpu, SensorType.Load, new[] { "CPU Total" }, 0, 100);
             return s != null ? s.Value : null;
         }
 
@@ -133,16 +142,14 @@ namespace NitroSenseLite.Hardware.Providers
 
         float? IGpuTelemetry.GetTemperatureC()
         {
-            ISensor s = FindSensor(gpu, SensorType.Temperature, "GPU Core")
-                     ?? FindSensor(gpu, SensorType.Temperature, null);
+            SensorCandidate s = Select(gpu, SensorType.Temperature, new[] { "GPU Core" }, 1, 125);
+            GpuTemperatureSource = s == null ? null : s.Name;
             return s != null ? s.Value : null;
         }
 
         float? IGpuTelemetry.GetLoadPercent()
         {
-            ISensor s = FindSensor(gpu, SensorType.Load, "GPU Core")
-                     ?? FindSensor(gpu, SensorType.Load, "D3D 3D")
-                     ?? FindSensor(gpu, SensorType.Load, null);
+            SensorCandidate s = Select(gpu, SensorType.Load, new[] { "GPU Core", "D3D 3D" }, 0, 100);
             return s != null ? s.Value : null;
         }
 
@@ -174,16 +181,14 @@ namespace NitroSenseLite.Hardware.Providers
 
         public float? GetCpuFanRpm()
         {
-            ISensor s = FindSensor(cpu, SensorType.Fan, null)
-                     ?? FindSensor(motherboard, SensorType.Fan, null);
-            if (s != null && s.Value.HasValue && s.Value.Value > 0) return s.Value;
-            return ReadWin32FanRpm();
+            SensorCandidate s = Select(motherboard, SensorType.Fan, new[] { "CPU Fan" }, 0, 15000);
+            return s == null ? (float?)null : s.Value;
         }
 
         public float? GetGpuFanRpm()
         {
-            ISensor s = FindSensor(gpu, SensorType.Fan, null);
-            return s != null && s.Value.HasValue && s.Value.Value > 0 ? s.Value : (float?)null;
+            SensorCandidate s = Select(gpu, SensorType.Fan, new[] { "GPU Fan", "GPU" }, 0, 15000);
+            return s == null ? (float?)null : s.Value;
         }
 
         private static float? ReadWin32FanRpm()

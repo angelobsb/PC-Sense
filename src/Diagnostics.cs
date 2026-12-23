@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Linq;
@@ -149,7 +149,7 @@ namespace NitroControleLite {
                 String.Equals(name,"NitroSenseLite",StringComparison.OrdinalIgnoreCase))
                 full=Path.Combine(full,"logs");
             if(full.Length<4||!String.Equals(Path.GetFileName(full),"logs",StringComparison.OrdinalIgnoreCase))
-                throw new IOException("Selecione a pasta logs existente do projeto NitroSense Lite.");
+                throw new IOException("Selecione a pasta logs existente do projeto PC Sense.");
             return full;
         }
         public static void ConfigureDrive(string folder) {

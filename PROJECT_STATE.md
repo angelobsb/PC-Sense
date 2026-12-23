@@ -4,6 +4,16 @@ version: 3.7.40
 
 # Estado do NitroSense Lite
 
+## Revisão local do PC Sense
+
+- A seleção genérica prioriza sensores de nome reconhecido com valores válidos e rejeita empate de prioridade. A seleção é por regras fixas, não compara precisão em hardware real. Múltiplas GPUs permanecem ambíguas. O estado de energia da GPU genérica permanece desconhecido, embora uma temperatura identificada possa aparecer no gráfico.
+- Foram executados no Linux 19 cenários simulados de seleção e apresentação e 5 de integração com provedor simulado. Os comandos estão em `docs/PROMPT_TESTES_SENSORES.md`. A leitura genérica chama `UpdateAll`, que pode consultar a GPU. Seu impacto em suspensão e consumo ainda precisa de validação em equipamento real.
+- Compilação cruzada das fontes em Linux com SDK .NET 8, referências .NET Framework 4.7.2 e C# 5 passou. O compilador apontou CS0162 em `TemperatureSensors.cs:426`, em uma condição `if(false)` anterior a esta revisão. A compilação não incluiu os recursos do pacote nem substitui o validador Windows.
+- A identidade visível e o pacote de CI foram atualizados para PC Sense. Nomes de armazenamento e referências históricas permanecem para compatibilidade.
+- O validador reúne fontes C# recursivamente e inclui as bibliotecas em `src/lib`. O lançamento local usa o mesmo build. A biblioteca LibreHardwareMonitor requer .NET Framework 4.7.2.
+- Ainda é necessário validar no Windows o build, os testes, a interface e o pacote. O atualizador e a tarefa de login copiam o executável para outras pastas sem copiar suas bibliotecas. A distribuição por esses caminhos precisa de uma solução que preserve a integridade e a reversão antes de ser considerada pronta.
+- A validação física e os controles de hardware dependem de equipamento autorizado e supervisionado.
+
 **Candidata 3.7.40 — identidade da GPU e comparação térmica.** Base [baf4796](https://github.com/angelobsb/NitroSenseLite/commit/baf479600779263ea04cb67e3d065740cf655eae). Verificar CI Windows e publicação no SHA entregue; validação visual/física no Acer pendente.
 
 - Log 3.7.39 de 22/12 (12:16–12:20, 244 amostras, 248 s): 154 NVML / 155 D0, 89 D3; 26 alternativas Acer, 64 ausentes. GPU 44–66 °C (180 valores, inclui WMI); ESIF 46–90 °C. Mediana coleta 97,6 ms; p95 177,5 ms; máximo 1046,6 ms; mediana intervalo 1013,9 ms. CPU app 0,305%, pico working set 106,8 MiB; energia não medida. Smart: 243,843 s sem indisponibilidade/parada registrada. Aquisição selecionou reuse (mediana térmica 30,601→15,397 ms; 12 por modo). Sem pares WDDM/NVML: print 3.7.37, 58 versus 57 °C, insuficiente para calibrar.

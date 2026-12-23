@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Linq;
@@ -34,7 +34,7 @@ namespace NitroControleLite {
         void LogShadowSummary(){if(SmartActive){DiagnosticLog.Write("APTC_SUMMARY",smartPolicy.Shadow.CompactSummary);DiagnosticLog.Write("RISK_QUALITY",smartPolicy.Shadow.RiskQuality);DiagnosticLog.Write("APTC_ABLATION",smartPolicy.Shadow.AblationSummary);nextShadowSummary=SmartNow+300;}}
         void SaveShadowLearning(){if(!SmartActive||!prefs.fans.predictiveLearning)return;prefs.fans.shadowEnsembleV20=smartPolicy.Shadow.ExportEnsemble();prefs.fans.shadowRiskV20=smartPolicy.Shadow.ExportRisk();SavePrefs();nextShadowSave=SmartNow+60;}
         void ClearPrediction() {
-            if(MessageBox.Show(SettingsOwner,"Apagar o histórico térmico aprendido?","NitroSense Lite",MessageBoxButtons.YesNo,
+            if(MessageBox.Show(SettingsOwner,"Apagar o histórico térmico aprendido?","PC Sense",MessageBoxButtons.YesNo,
                 MessageBoxIcon.Question,MessageBoxDefaultButton.Button2)!=DialogResult.Yes)return;
             prediction=new PredictiveThermalModel();predictionLoaded=true;predictionLoad=null;
             prefs.fans.shadowEnsembleV20=prefs.fans.shadowRiskV20=null;if(SmartActive)smartPolicy.Shadow.ClearLearned();SavePrefs();

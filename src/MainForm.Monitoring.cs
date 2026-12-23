@@ -172,7 +172,7 @@ namespace NitroControleLite {
                     if(lastSampleTick!=0)actualIntervalMs=(completed-lastSampleTick)*1000.0/System.Diagnostics.Stopwatch.Frequency;
                     lastSampleTick=completed;
                 }
-                bool repaint=DisplaySensors(values,initialRead||!monitorEnabled,batch.GpuIndependent&&batch.GpuPower==0);
+                bool repaint=DisplaySensors(values,initialRead||!monitorEnabled,SensorSelection.ShowGpuTemperature(batch.GpuIndependent,batch.GpuPower,batch.GenericGpuReading));
 
                 if(repaint){
                     SetText(intervalActual,!monitorEnabled?"Intervalo real: pausado":actualIntervalMs>0?"Intervalo real: "+actualIntervalMs.ToString("0",CultureInfo.CurrentCulture)+" ms":"Intervalo real: —");

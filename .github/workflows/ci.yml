@@ -29,32 +29,36 @@ jobs:
           $stage = Join-Path $env:RUNNER_TEMP 'nitro-dashboard-stage'
           $out = Join-Path $env:RUNNER_TEMP 'nitro-dashboard-out'
           New-Item -ItemType Directory -Path $stage,$out -Force | Out-Null
-          $files = @(git ls-files | Where-Object { ($_ -match '^(src|tests|dev|docs|scripts)/' -or $_ -notmatch '/') -and ($_ -match '\.(cs|ps1|cmd|py|md|ico|manifest|bat)$' -or $_ -match '^src/fonts/[^/]+\.(ttf|txt)$') -and $_ -notmatch '(?i)(^|/)(logs?|backups?|secrets?|credentials?)(/|\.)' })
+          $files = @(git ls-files | Where-Object { ($_ -match '^(src|tests|dev|docs|scripts)/' -or $_ -notmatch '/') -and ($_ -match '\.(cs|ps1|cmd|py|md|ico|manifest|bat)$' -or $_ -match '^src/fonts/[^/]+\.(ttf|txt)$' -or $_ -match '^src/lib/(LibreHardwareMonitorLib|HidSharp)\.dll$') -and $_ -notmatch '(?i)(^|/)(logs?|backups?|secrets?|credentials?)(/|\.)' })
           if (!$files -or $files -notcontains 'src/NitroControleLite.cs') { throw 'Inventario incompleto' }
           $source = Join-Path $env:RUNNER_TEMP 'nitro-dashboard-source.zip'
           git archive --format=zip -o $source HEAD -- $files
           if ($LASTEXITCODE) { throw 'Falha de arquivo fonte' }
           Expand-Archive -LiteralPath $source -DestinationPath $stage
-          $exe = Join-Path $stage 'NitroSenseLite.exe'
+          $exe = Join-Path $stage 'PC-Sense.exe'
           .\tests\Validar.ps1 -SaidaPacote $exe
+          Copy-Item -LiteralPath 'src/lib/LibreHardwareMonitorLib.dll','src/lib/HidSharp.dll' -Destination $stage
           $version = [Reflection.AssemblyName]::GetAssemblyName($exe).Version.ToString()
           $short = ([version]$version).ToString(3)
           if ($env:GITHUB_REF_NAME -notmatch ('^experiment/v'+[regex]::Escape($short)+'(?:-|$)')) { throw 'Versao do pacote divergente' }
           git rev-parse HEAD | Set-Content (Join-Path $stage 'COMMIT.txt')
           'Candidata para validacao supervisionada. Testes Windows sem hardware; validacao fisica, UI e desempenho pendentes.' | Set-Content (Join-Path $stage 'VALIDACAO-PENDENTE.txt')
-          $zip = Join-Path $out "NitroSenseLite-$short-windows-x64-candidato.zip"
+          $zip = Join-Path $out "PC-Sense-$short-windows-x64-candidato.zip"
           Compress-Archive -Path "$stage\*" -DestinationPath $zip
           $verify = Join-Path $env:RUNNER_TEMP 'nitro-dashboard-verify'
           Expand-Archive -LiteralPath $zip -DestinationPath $verify
-          if ([Reflection.AssemblyName]::GetAssemblyName((Join-Path $verify 'NitroSenseLite.exe')).Version.ToString() -ne $version) { throw 'Pacote extraido invalido' }
+          if ([Reflection.AssemblyName]::GetAssemblyName((Join-Path $verify 'PC-Sense.exe')).Version.ToString() -ne $version) { throw 'Pacote extraido invalido' }
+          foreach ($library in @('LibreHardwareMonitorLib.dll','HidSharp.dll')) {
+            if (!(Test-Path -LiteralPath (Join-Path $verify $library) -PathType Leaf)) { throw "Biblioteca ausente no pacote: $library" }
+          }
           $hash = (Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash.ToLowerInvariant()
-          "$hash  NitroSenseLite-$short-windows-x64-candidato.zip" | Set-Content (Join-Path $out 'SHA256.txt')
+          "$hash  PC-Sense-$short-windows-x64-candidato.zip" | Set-Content (Join-Path $out 'SHA256.txt')
           Write-Host "ZIP SHA256: $hash"
       - name: Reter pacote de teste
         if: github.event_name == 'push' && startsWith(github.ref, 'refs/heads/experiment/v')
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         with:
-          name: NitroSenseLite-candidato
+          name: PC-Sense-candidato
           path: ${{ runner.temp }}/nitro-dashboard-out/*
           if-no-files-found: error
           retention-days: 14
@@ -68,7 +72,7 @@ jobs:
     steps:
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
         with:
-          name: NitroSenseLite-candidato
+          name: PC-Sense-candidato
           path: release
       - name: Verificar e publicar pre-release privada
         shell: powershell
@@ -86,7 +90,7 @@ jobs:
           if ($hash -cne $expected) { throw 'SHA256 divergente' }
           Expand-Archive -LiteralPath $zip -DestinationPath verified
           if ((Get-Content 'verified/COMMIT.txt' -Raw).Trim() -cne $env:SHA) { throw 'Commit divergente' }
-          if ([Reflection.AssemblyName]::GetAssemblyName((Resolve-Path 'verified/NitroSenseLite.exe')).Version.ToString() -ne "$short.0") { throw 'Versao divergente' }
-          gh release create "v$short-candidate" $zip 'release/SHA256.txt' --repo $env:REPO --target $env:SHA --prerelease --title "NitroSense Lite $short" --notes 'Candidata supervisionada; build e testes automatizados Windows aprovados. Validação visual e física pendentes.'
+          if ([Reflection.AssemblyName]::GetAssemblyName((Resolve-Path 'verified/PC-Sense.exe')).Version.ToString() -ne "$short.0") { throw 'Versao divergente' }
+          gh release create "v$short-candidate" $zip 'release/SHA256.txt' --repo $env:REPO --target $env:SHA --prerelease --title "PC Sense $short" --notes 'Candidata supervisionada; build e testes automatizados Windows aprovados. Validação visual e física pendentes.'
           if ($LASTEXITCODE) { throw 'Publicacao falhou' }
           gh release view "v$short-candidate" --repo $env:REPO --json tagName,isPrerelease,assets,url

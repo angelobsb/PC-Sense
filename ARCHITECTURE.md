@@ -15,11 +15,11 @@ Windows Forms C# 5, .NET Framework, x64, System.Management/WMI, Win32 P/Invoke e
 | Política e comandos | FanCurve.cs, FanControl.cs, SmartFanPolicy.cs: gate, política, verificação e fallback |
 | Modelos experimentais | ProcessContext.cs, PredictiveModels.cs, ThermalObservers.cs: observadores e predição |
 | Diagnóstico | Diagnostics.cs: DiagnosticLog e ProcessResourceLog |
-| Build e lançamento | tests/Validar.ps1 e src/ABRIR_APP.cmd: lista idêntica de fontes, manifesto e ícone |
+| Build e lançamento | tests/Validar.ps1 compila as fontes recursivamente e src/ABRIR_APP.cmd usa o mesmo validador |
 | Atualizador | dev/Testar.ps1, dev/Sessao.cs e ATUALIZAR_E_TESTAR.cmd |
 | Gates | scripts/*-AI.ps1; tests/PassiveStatus.cs, Atualizador.ps1 e Python |
 
-A política térmica e WMI não foram reescritas. A divisão preserva corpos das classes; MainForm continua parcial com MainForm.Preferences.cs. Novos arquivos de produção exigem inclusão nas duas listas de compilação (check automático).
+A política térmica e WMI não foram reescritas. A divisão preserva corpos das classes; MainForm continua parcial com MainForm.Preferences.cs. O compilador inclui os arquivos C# de src e suas subpastas.
 
 Detalhes por tarefa: [base técnica](docs/BASE_CONHECIMENTO.md), [validação](docs/VALIDACAO.md), [entrega](docs/ENTREGA.md). Histórico de arquitetura e decisões: [3.7.34](https://github.com/angelobsb/NitroSenseLite/blob/ee2eb664a27cd5ef62ec85fdd6c5cd604574e376/ARCHITECTURE.md).
 
@@ -38,4 +38,4 @@ Detalhes por tarefa: [base técnica](docs/BASE_CONHECIMENTO.md), [validação](d
 | MainForm.SettingsDialog.cs | Janela de configurações |
 | MainForm.Settings.cs | Aplicação das opções e prontidão |
 
-A aquisição alimenta a apresentação e a política térmica. Observadores em sombra não comandam hardware. Serialize as operações e confirme a escrita antes de apresentar o estado. Mantenha a mesma ordem de fontes nos dois compiladores.
+A aquisição alimenta a apresentação e a política térmica. Observadores em sombra não comandam hardware. Serialize as operações e confirme a escrita antes de apresentar o estado.

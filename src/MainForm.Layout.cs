@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Linq;
@@ -240,7 +240,7 @@ namespace NitroControleLite {
                 }
                 if((startupRunning || busy || sensorBusy || pollInFlight || userActionPending) && e.CloseReason != CloseReason.WindowsShutDown && e.CloseReason != CloseReason.TaskManagerClosing) {
                     e.Cancel = true; exitRequested = false;
-                    MessageBox.Show(this, "Aguarde a conclusão da comunicação com o hardware.", "NitroSense Lite", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    MessageBox.Show(this, "Aguarde a conclusão da comunicação com o hardware.", "PC Sense", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 }
             };
 
@@ -259,7 +259,7 @@ namespace NitroControleLite {
             logItem.Click+=delegate {
                 string path=DiagnosticLog.PathName;
                 try {if(String.IsNullOrEmpty(path)||!File.Exists(path))throw new IOException(DiagnosticLog.Error??"Log indisponível.");System.Diagnostics.Process.Start("notepad.exe","\""+path+"\"");}
-                catch(Exception ex){MessageBox.Show(this,ex.Message,"NitroSense Lite — Log",MessageBoxButtons.OK,MessageBoxIcon.Warning);}
+                catch(Exception ex){MessageBox.Show(this,ex.Message,"PC Sense — Log",MessageBoxButtons.OK,MessageBoxIcon.Warning);}
             };
             trayMenu.Items.Add(logItem);BuildChoices();
             trayMenu.Items.Add(new ToolStripSeparator());

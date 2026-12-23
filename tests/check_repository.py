@@ -6,26 +6,20 @@ import xml.etree.ElementTree as ET
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 src = ROOT / "src"
-names = {p.name for p in src.glob("*.cs")}
-expected_order = None
-for path in ("src/ABRIR_APP.cmd", "tests/Validar.ps1"):
-    content = (ROOT / path).read_text(encoding="utf-8-sig")
-    match = re.search(r"\$sources\s*=\s*@\(([^)]*)\)", content)
-    assert match, path
-    listed = re.findall(r"'([^']+\.cs)'", match[1])
-    assert len(listed) == len(set(listed)) and set(listed) == names, (path, listed, names)
-    if expected_order is not None:
-        assert listed == expected_order, "Compiler order mismatch"
-    expected_order = listed
-    assert listed.index("MainForm.cs") < listed.index("Preferencias.cs"), path
-    assert "/warnaserror:4014" in content, path
+names = {str(p.relative_to(src)).replace("\\", "/") for p in src.rglob("*.cs")}
+assert "NitroControleLite.cs" in names and "Hardware/Providers/LhmProvider.cs" in names
+launcher = (src / "ABRIR_APP.cmd").read_text(encoding="utf-8-sig")
+content = (ROOT / "tests/Validar.ps1").read_text(encoding="utf-8-sig")
+assert "Validar.ps1" in launcher and "-SomenteBuild" in launcher and "-SaidaLocal" in launcher
+assert re.search(r"Get-ChildItem\s+-LiteralPath\s+\.\s+-Filter\s+'\*\.cs'.*-Recurse", content)
+assert "/warnaserror:4014" in content
+for library in ("LibreHardwareMonitorLib.dll", "HidSharp.dll"):
+    assert (src / "lib" / library).is_file() and library in content
 font_assets = {str(p.relative_to(src)).replace("\\", "/") for p in (src / "fonts").iterdir() if p.suffix in (".ttf", ".txt")}
 assert len(font_assets) == 8, font_assets
-for path in ("src/ABRIR_APP.cmd", "tests/Validar.ps1"):
-    content = (ROOT / path).read_text(encoding="utf-8-sig")
-    match = re.search(r"\$fontAssets\s*=\s*@\(([^)]*)\)", content)
-    assert match and set(re.findall(r"'([^']+)'", match[1])) == font_assets, path
-    assert "/resource:" in content, path
+match = re.search(r"\$fontAssets\s*=\s*@\(([^)]*)\)", content)
+assert match and set(re.findall(r"'([^']+)'", match[1])) == font_assets
+assert "/resource:" in content
 version = ET.parse(src / "NitroControleLite.manifest").getroot().find("{*}assemblyIdentity").attrib["version"]
 declarations = [v for p in src.glob("*.cs") for v in re.findall(r'\[assembly:\s*AssemblyVersion\("([^"]+)"\)\]', p.read_text(encoding="utf-8-sig"))]
 assert declarations == [version], declarations

@@ -103,7 +103,7 @@ namespace NitroControleLite {
         public int? CpuPercent,GpuPercent;
         public long PercentTick;
         public string GpuSource="";
-        public bool GpuIndependent,GpuDormant;
+        public bool GpuIndependent,GpuDormant,GenericGpuReading;
         public int GpuPower=-1;
         public double CpuReadMs,GpuReadMs,ThermalMs;
         public bool ThermalReadPerformed;
@@ -223,6 +223,8 @@ namespace NitroControleLite {
         {
             NitroSenseLite.Hardware.Providers.LhmProvider lhm = NitroSenseLite.Hardware.Providers.LhmProvider.Instance;
             NitroSenseLite.Hardware.Interfaces.IGpuTelemetry gpu = (NitroSenseLite.Hardware.Interfaces.IGpuTelemetry)lhm;
+            long started = System.Diagnostics.Stopwatch.GetTimestamp();
+            lhm.UpdateAll();
 
             float? cpuTemp = null, cpuLoad = null;
             float? gpuTemp = null, gpuLoad = null;
@@ -234,7 +236,7 @@ namespace NitroControleLite {
             try { gpuLoad = gpu.GetLoadPercent(); } catch { }
             try { cpuFan = FanControlUniversal.GetCpuFanRpm(); } catch { }
             try { gpuFan = FanControlUniversal.GetGpuFanRpm(); } catch { }
-            try { auxTemp = lhm.GetAuxTemperatureC(); } catch { }
+            // The first non-CPU temperature is not necessarily the auxiliary sensor displayed here.
 
             batch.Values[0] = cpuTemp.HasValue ? Math.Round(cpuTemp.Value).ToString(CultureInfo.InvariantCulture) + " °C" : "Não disponível";
             batch.Values[1] = gpuTemp.HasValue ? Math.Round(gpuTemp.Value).ToString(CultureInfo.InvariantCulture) + " °C" : "Não disponível";
@@ -242,21 +244,24 @@ namespace NitroControleLite {
             batch.Values[3] = cpuFan.HasValue ? Math.Round(cpuFan.Value).ToString(CultureInfo.InvariantCulture) + " RPM" : "Não disponível";
             batch.Values[4] = gpuFan.HasValue ? Math.Round(gpuFan.Value).ToString(CultureInfo.InvariantCulture) + " RPM" : "Não disponível";
 
-            batch.CpuUsage = cpuLoad.HasValue ? cpuLoad.Value.ToString("0.0", CultureInfo.InvariantCulture) : "0.0";
-            batch.GpuLoad = gpuLoad.HasValue ? (double?)gpuLoad.Value : (double?)0.0;
+            batch.CpuUsage = cpuLoad.HasValue ? cpuLoad.Value.ToString("0.0", CultureInfo.InvariantCulture) : "?";
+            batch.GpuLoad = gpuLoad.HasValue ? (double?)gpuLoad.Value : null;
             batch.DashboardGpuLoad = batch.GpuLoad;
-            batch.DashboardGpuLoadTick = System.Diagnostics.Stopwatch.GetTimestamp();
+            batch.DashboardGpuLoadTick = gpuLoad.HasValue ? System.Diagnostics.Stopwatch.GetTimestamp() : 0;
             batch.GpuWatts = null;
-            batch.GpuPower = gpuTemp.HasValue ? 0 : -1;
+            batch.GpuPower = -1;
             batch.GpuIndependent = gpuTemp.HasValue;
+            batch.GenericGpuReading = gpuTemp.HasValue;
             batch.GpuDormant = false;
-            batch.GpuSource = "LibreHardwareMonitor";
+            batch.GpuSource = gpuTemp.HasValue ? "LibreHardwareMonitor / " + gpu.AdapterName + " / " + lhm.GpuTemperatureSource : "LibreHardwareMonitor: indisponível ou GPU ambígua";
+            batch.Probe = cpuTemp.HasValue ? "LibreHardwareMonitor / " + lhm.CpuTemperatureSource : "CPU indisponível ou ambígua";
             batch.AcerError = "";
             batch.ObservedMode = null;
-            batch.TemperatureTick = System.Diagnostics.Stopwatch.GetTimestamp();
-            batch.GpuTemperatureTick = batch.TemperatureTick;
+            long measured = System.Diagnostics.Stopwatch.GetTimestamp();
+            batch.TemperatureTick = cpuTemp.HasValue ? measured : 0;
+            batch.GpuTemperatureTick = gpuTemp.HasValue ? measured : 0;
             batch.ThermalReadPerformed = true;
-            batch.ThermalMs = 1; batch.CpuReadMs = 1; batch.GpuReadMs = 1;
+            batch.ThermalMs = (measured-started)*1000.0/System.Diagnostics.Stopwatch.Frequency;
         }
         catch { batch.AcerError = ""; batch.GpuSource = "LHM_ERR"; }
         return batch;

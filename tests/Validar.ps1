@@ -1,6 +1,7 @@
-param([switch]$SomenteBuild, [string]$SaidaTeste, [string]$SaidaPacote)
+param([switch]$SomenteBuild, [string]$SaidaTeste, [string]$SaidaPacote, [string]$SaidaLocal)
 $ErrorActionPreference = 'Stop'
 if ($SaidaPacote -and ($SaidaTeste -or $SomenteBuild)) { throw 'SaidaPacote exige testes completos em build normal.' }
+if ($SaidaLocal -and (!$SomenteBuild -or $SaidaTeste -or $SaidaPacote)) { throw 'SaidaLocal exige somente build.' }
 $csc = @('Framework64','Framework') | ForEach-Object {
     Join-Path $env:WINDIR "Microsoft.NET\$_\v4.0.30319\csc.exe"
 } | Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
@@ -21,7 +22,14 @@ try {
     $fontAssets = @('fonts/NitroDisplay700.ttf','fonts/NitroSans500.ttf','fonts/NitroSans600.ttf','fonts/NitroMono500.ttf','fonts/NitroMono600.ttf','fonts/redhatdisplay-OFL.txt','fonts/instrumentsans-OFL.txt','fonts/redhatmono-OFL.txt')
     foreach ($asset in $fontAssets) { if (!(Test-Path -LiteralPath $asset -PathType Leaf)) { throw "Fonte ou licenca ausente: $asset" }; $common += ('/resource:'+$asset+','+(Split-Path -Leaf $asset)) }
     # CSC do .NET Framework exige /target e /out antes do primeiro fonte (CS2020).
-    $sources = @('NitroControleLite.cs','Diagnostics.cs','FanCurve.cs','Hardware.cs','GpuCpuTelemetry.cs','ProcessContext.cs','PredictiveModels.cs','TemperatureSensors.cs','SensorAcquisition.cs','KeyboardControl.cs','FanControl.cs','ThermalObservers.cs','SmartFanPolicy.cs','UiControls.cs','SensorCharts.cs','DashboardMetrics.cs','Polling.cs','ThemeAndKeys.cs','MainForm.cs','MainForm.Layout.cs','MainForm.Lifecycle.cs','MainForm.Prediction.cs','MainForm.FanControl.cs','MainForm.HardwareStatus.cs','MainForm.Monitoring.cs','Preferencias.cs','ThermalProfileStore.cs','PreferenceStore.cs','LoginTask.cs','MainForm.Preferences.cs','MainForm.SettingsDialog.cs','MainForm.Settings.cs')
+    $sources = @(Get-ChildItem -LiteralPath . -Filter '*.cs' -File -Recurse | Sort-Object FullName | ForEach-Object { $_.FullName })
+    if (!$sources.Count) { throw 'Nenhum arquivo C# encontrado.' }
+    foreach ($library in @('LibreHardwareMonitorLib.dll','HidSharp.dll')) {
+        $libraryPath = Join-Path (Join-Path (Get-Location).Path 'lib') $library
+        if (!(Test-Path -LiteralPath $libraryPath -PathType Leaf)) { throw "Biblioteca ausente: $library" }
+        $common += ('/r:' + $libraryPath)
+        Copy-Item -LiteralPath $libraryPath -Destination $temp.FullName
+    }
     if ($SaidaTeste) {
         if ($SomenteBuild) { throw 'A entrega de teste exige validacao completa.' }
         $common += '/define:DEV_TEST'
@@ -32,13 +40,26 @@ try {
     $binaryVersion = [Reflection.AssemblyName]::GetAssemblyName($appPath).Version.ToString()
     if ($binaryVersion -cne $manifestVersion) { throw 'Versao do binario diverge do manifesto.' }
     Write-Host "OK: manifesto, fonte e binario confirmam $binaryVersion"
-    if ($SomenteBuild) { return }
+    if ($SomenteBuild) {
+        if ($SaidaLocal) { [IO.File]::Copy($appPath, $SaidaLocal, $true) }
+        return
+    }
     & $csc @common /target:exe /main:PassiveStatusTest "/out:$testPath" @sources (Join-Path $PSScriptRoot 'PassiveStatus.cs')
     if ($LASTEXITCODE) { throw 'Build dos testes falhou' }
     $process = Start-Process -FilePath $testPath -NoNewWindow -Wait -PassThru
     try {
         if ($process.ExitCode -ne 0) { throw "Teste falhou (codigo $($process.ExitCode))." }
     } finally { $process.Dispose() }
+    $selectionTest = Join-Path $temp.FullName 'sensor-selection-test.exe'
+    & $csc /nologo /target:exe /codepage:65001 "/out:$selectionTest" 'SensorSelection.cs' (Join-Path $PSScriptRoot 'SensorSelectionTest.cs')
+    if ($LASTEXITCODE) { throw 'Build dos testes de sensores falhou' }
+    & $selectionTest
+    if ($LASTEXITCODE) { throw 'Testes de sensores falharam' }
+    $providerTest = Join-Path $temp.FullName 'sensor-provider-test.exe'
+    & $csc /nologo /target:exe /codepage:65001 "/out:$providerTest" 'SensorSelection.cs' 'Hardware/Providers/LhmProvider.cs' 'Hardware/Interfaces/Interfaces.cs' (Join-Path $PSScriptRoot 'SensorProviderFakes.cs') (Join-Path $PSScriptRoot 'SensorProviderTest.cs')
+    if ($LASTEXITCODE) { throw 'Build dos testes do provedor falhou' }
+    & $providerTest
+    if ($LASTEXITCODE) { throw 'Testes do provedor falharam' }
     if ($SaidaTeste) { [IO.File]::Copy("$appPath", $SaidaTeste, $false) }
     if ($SaidaPacote) { [IO.File]::Copy("$appPath", $SaidaPacote, $false) }
 } finally {

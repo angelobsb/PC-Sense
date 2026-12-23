@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <LangVersion>5</LangVersion>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../../src/SensorSelection.cs" />
+    <Compile Include="../../../src/Hardware/Providers/LhmProvider.cs" />
+    <Compile Include="../../../src/Hardware/Interfaces/Interfaces.cs" />
+    <Compile Include="../../SensorProviderFakes.cs" />
+    <Compile Include="../../SensorProviderTest.cs" />
+  </ItemGroup>
+</Project>

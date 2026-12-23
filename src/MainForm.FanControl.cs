@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Linq;
@@ -34,7 +34,7 @@ namespace NitroControleLite {
             if(restore&&smartCustomOwned) QueueSafeRestore();
             if(wasActive && warn) {
                 operationStatus="Inteligente: "+reason;
-                if(tray!=null)tray.ShowBalloonTip(5000,"NitroSense Lite — Inteligente inativo",reason+" Verifique a refrigeração.",ToolTipIcon.Warning);
+                if(tray!=null)tray.ShowBalloonTip(5000,"PC Sense — Inteligente inativo",reason+" Verifique a refrigeração.",ToolTipIcon.Warning);
             }
             if(!IsDisposed && !Disposing)RefreshUI();
         }
@@ -67,7 +67,7 @@ namespace NitroControleLite {
                 if(IsDisposed||Disposing)return;
                 if(!await RestoreCustomSafe()) {
                     smartStatus="Falha na recuperação; verifique a ventilação";
-                    if(tray!=null)tray.ShowBalloonTip(8000,"NitroSense Lite — falha térmica","Não foi possível sair de Custom. Interrompa a carga, selecione Máximo ou desligue o computador.",ToolTipIcon.Error);
+                    if(tray!=null)tray.ShowBalloonTip(8000,"PC Sense — falha térmica","Não foi possível sair de Custom. Interrompa a carga, selecione Máximo ou desligue o computador.",ToolTipIcon.Error);
                 }
             } finally {safetyPending=false;if(!IsDisposed&&!Disposing)RefreshUI();}
         }
@@ -89,13 +89,13 @@ namespace NitroControleLite {
             if(!startupRunning&&!restoringSmart)CancelPendingSmart();
             if(!OnAc || !monitorEnabled || !FanControl.Compatible(last)) {
                 if(restoringSmart)return;
-                MessageBox.Show(this,!OnAc?"Conecte o carregador para ativar o modo Inteligente.":!monitorEnabled?"Ative a coleta de sensores para usar o modo Inteligente.":"Hardware não confirmado.","NitroSense Lite",MessageBoxButtons.OK,MessageBoxIcon.Information);return;
+                MessageBox.Show(this,!OnAc?"Conecte o carregador para ativar o modo Inteligente.":!monitorEnabled?"Ative a coleta de sensores para usar o modo Inteligente.":"Hardware não confirmado.","PC Sense",MessageBoxButtons.OK,MessageBoxIcon.Information);return;
             }
             await RefreshFans();
             if(IsDisposed || Disposing || exitRequested)return;
             if(!OnAc || fanInfo==null || (!fanInfo.IsMode(1) && !fanInfo.IsMode(2))) {
                 if(restoringSmart)return;
-                MessageBox.Show(this,!OnAc?"Conecte o carregador para ativar o modo Inteligente.":"Modo Auto ou Máximo não confirmado pelo firmware. "+fanError,"NitroSense Lite",MessageBoxButtons.OK,MessageBoxIcon.Warning);return;
+                MessageBox.Show(this,!OnAc?"Conecte o carregador para ativar o modo Inteligente.":"Modo Auto ou Máximo não confirmado pelo firmware. "+fanError,"PC Sense",MessageBoxButtons.OK,MessageBoxIcon.Warning);return;
             }
             if(restoringSmart && (pendingSmartUntil<=0||SmartNow>pendingSmartUntil||!WantsSmart(prefs)||
                !monitorEnabled||!FanControl.Compatible(last)||last.Calibration!=0||
@@ -123,7 +123,7 @@ namespace NitroControleLite {
             }
             if(smartCustomOwned) {
                 if(fanInfo!=null&&(fanInfo.IsMode(1)||fanInfo.IsMode(2)))smartCustomOwned=false;
-                else if(!await RestoreCustomSafe())MessageBox.Show(this,"Não foi possível restaurar modo nativo. Interrompa a carga e desligue se necessário.","NitroSense Lite",MessageBoxButtons.OK,MessageBoxIcon.Warning);
+                else if(!await RestoreCustomSafe())MessageBox.Show(this,"Não foi possível restaurar modo nativo. Interrompa a carga e desligue se necessário.","PC Sense",MessageBoxButtons.OK,MessageBoxIcon.Warning);
             }
         }
         static int? ReadTemperatureValue(string value) {
@@ -399,7 +399,7 @@ namespace NitroControleLite {
         async Task ChangeFanMode(int target, bool showWarning = true) {
             if(!FanControl.Compatible(last) || fanInfo==null || busy || sensorBusy || (target!=1 && target!=2)) return;
             if(target==2 && SystemInformation.PowerStatus.PowerLineStatus!=PowerLineStatus.Online) {
-                if(showWarning)MessageBox.Show(this,"Conecte o carregador para ativar o modo Máximo.","NitroSense Lite",MessageBoxButtons.OK,MessageBoxIcon.Information);return;
+                if(showWarning)MessageBox.Show(this,"Conecte o carregador para ativar o modo Máximo.","PC Sense",MessageBoxButtons.OK,MessageBoxIcon.Information);return;
             }
             Reading identity=last;
             ulong expected=fanInfo.Raw;
@@ -424,7 +424,7 @@ namespace NitroControleLite {
                         if(String.IsNullOrEmpty(failure)) failure="Leitura final não confirmou o modo solicitado.";
                         operationStatus="Ventoinhas: "+failure;
                         fanError=failure;
-                        if(showWarning) MessageBox.Show(this,"Modo não confirmado. "+failure+"\r\nVerifique a refrigeração antes de usar o computador sob carga.","NitroSense Lite",MessageBoxButtons.OK,MessageBoxIcon.Warning);
+                        if(showWarning) MessageBox.Show(this,"Modo não confirmado. "+failure+"\r\nVerifique a refrigeração antes de usar o computador sob carga.","PC Sense",MessageBoxButtons.OK,MessageBoxIcon.Warning);
                     }
                 }
             } finally {

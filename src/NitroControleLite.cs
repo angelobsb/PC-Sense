@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Linq;
@@ -28,7 +28,7 @@ namespace NitroControleLite {
                 RunApplication();
             }
             catch(Exception ex) {
-                MessageBox.Show("Não foi possível iniciar o NitroSense Lite.\r\n" + ex.Message, "NitroSense Lite "+DiagnosticLog.AppVersion, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("Não foi possível iniciar o PC Sense.\r\n" + ex.Message, "PC Sense "+DiagnosticLog.AppVersion, MessageBoxButtons.OK, MessageBoxIcon.Error);
                 Environment.ExitCode = 1;
             }
         }
@@ -37,10 +37,10 @@ namespace NitroControleLite {
             Application.SetCompatibleTextRenderingDefault(false);
             bool created;
             using(var mutex = new Mutex(true, @"Local\NitroBatteryLite_01", out created)) {
-                if(!created) { if(Array.IndexOf(Environment.GetCommandLineArgs(),"--login")>=0)return; MessageBox.Show("Encerre a versão anterior do NitroSense Lite pelo ícone perto do relógio.", "NitroSense Lite", MessageBoxButtons.OK, MessageBoxIcon.Information); return; }
+                if(!created) { if(Array.IndexOf(Environment.GetCommandLineArgs(),"--login")>=0)return; MessageBox.Show("Encerre a versão anterior do PC Sense pelo ícone perto do relógio.", "PC Sense", MessageBoxButtons.OK, MessageBoxIcon.Information); return; }
                 bool created09;
                 using(var mutex09 = new Mutex(true, @"Local\NitroControleLite_09", out created09)) {
-                if(!created09) { if(Array.IndexOf(Environment.GetCommandLineArgs(),"--login")>=0)return; MessageBox.Show("Encerre a versão 0.9 pelo ícone perto do relógio.", "NitroSense Lite", MessageBoxButtons.OK, MessageBoxIcon.Information); return; }
+                if(!created09) { if(Array.IndexOf(Environment.GetCommandLineArgs(),"--login")>=0)return; MessageBox.Show("Encerre a versão 0.9 pelo ícone perto do relógio.", "PC Sense", MessageBoxButtons.OK, MessageBoxIcon.Information); return; }
                 DiagnosticLog.Start();
                 ProcessResourceLog resources=null;
                 try {

@@ -20,7 +20,7 @@ namespace NitroControleLite {
                     if(folder==null||!Directory.Exists(folder))throw new DirectoryNotFoundException();
                     prefs.monitoring.driveLogFolder=folder;prefs.monitoring.driveLogEnabled=true;
                     DiagnosticLog.ConfigureDrive(folder);SavePrefs();UpdateChoices();
-                }catch(Exception ex){MessageBox.Show(SettingsOwner,ex.Message,"NitroSense Lite — Google Drive",MessageBoxButtons.OK,MessageBoxIcon.Warning);}
+                }catch(Exception ex){MessageBox.Show(SettingsOwner,ex.Message,"PC Sense — Google Drive",MessageBoxButtons.OK,MessageBoxIcon.Warning);}
             }
         }
         void ShowPreferences(){

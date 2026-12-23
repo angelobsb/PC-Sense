@@ -41,7 +41,7 @@ namespace NitroControleLite {
                 } else File.Copy(source,target,false);
             }
             dynamic def=svc.NewTask(0);
-            def.RegistrationInfo.Description="NitroSense Lite | sessão interativa, sem atraso";
+            def.RegistrationInfo.Description="PC Sense | sessão interativa, sem atraso";
             def.Principal.UserId=Sid;def.Principal.LogonType=3;def.Principal.RunLevel=1;
             def.Settings.Enabled=true;def.Settings.StartWhenAvailable=true;
             def.Settings.DisallowStartIfOnBatteries=false;def.Settings.StopIfGoingOnBatteries=false;
