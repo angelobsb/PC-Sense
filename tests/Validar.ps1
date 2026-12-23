@@ -44,7 +44,7 @@ try {
         if ($SaidaLocal) { [IO.File]::Copy($appPath, $SaidaLocal, $true) }
         return
     }
-    & $csc @common /target:exe /main:PassiveStatusTest "/out:$testPath" @sources (Join-Path $PSScriptRoot 'PassiveStatus.cs')
+    & $csc @common /target:exe /main:PassiveStatusTest "/out:$testPath" @sources (Join-Path $PSScriptRoot 'PassiveStatus.cs') (Join-Path $PSScriptRoot 'FanCurveTest.cs')
     if ($LASTEXITCODE) { throw 'Build dos testes falhou' }
     $process = Start-Process -FilePath $testPath -NoNewWindow -Wait -PassThru
     try {

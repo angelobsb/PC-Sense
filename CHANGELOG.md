@@ -2,6 +2,10 @@
 
 As pendências registradas em cada versão descrevem o momento da alteração. Consulte o [estado atual](PROJECT_STATE.md) para decisões de entrega.
 
+## 3.7.50 - testar limites e seguranca da curva progressiva de ventoinhas
+
+- testar limites e seguranca da curva progressiva de ventoinhas.
+
 ## 3.7.49 - Simplificar leitura de logs compactos com compatibilidade
 
 - Simplificar leitura de logs compactos com compatibilidade.
