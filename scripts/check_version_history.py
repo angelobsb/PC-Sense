@@ -36,11 +36,20 @@ def check(repo, before, after):
         commits = git(repo, "rev-list", "--reverse", f"{before}..{after}").splitlines()
     if not commits:
         raise ValueError("Nenhum commit para verificar")
+    # Adjacent commits share a parent. Commit hashes are immutable, so reuse the
+    # parsed version within this verification without retaining state across runs.
+    versions = {}
+
+    def cached_version(commit):
+        if commit not in versions:
+            versions[commit] = version_at(repo, commit)
+        return versions[commit]
+
     for commit in commits:
         parents = git(repo, "rev-list", "--parents", "-n", "1", commit).split()
         if len(parents) < 2:
             raise ValueError(f"{commit[:12]}: commit sem versao anterior")
-        previous, current = version_at(repo, parents[1]), version_at(repo, commit)
+        previous, current = cached_version(parents[1]), cached_version(commit)
         if current != (previous[0], previous[1], previous[2] + 1):
             raise ValueError(f"{commit[:12]}: esperado incremento de patch apos {'.'.join(map(str, previous))}, encontrado {'.'.join(map(str, current))}")
     return len(commits)

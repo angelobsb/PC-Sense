@@ -3,6 +3,7 @@ import pathlib
 import subprocess
 import tempfile
 import unittest
+from unittest import mock
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 spec = importlib.util.spec_from_file_location("version_history", ROOT / "scripts/check_version_history.py")
@@ -44,6 +45,13 @@ class VersionHistoryTest(unittest.TestCase):
         end = self.commit("3.7.47")
         self.assertEqual(history.check(self.repo, self.base, end), 2)
 
+    def test_versions_are_read_once_per_commit(self):
+        middle = self.commit("3.7.46")
+        end = self.commit("3.7.47")
+        with mock.patch.object(history, "version_at", wraps=history.version_at) as read:
+            self.assertEqual(history.check(self.repo, self.base, end), 2)
+        self.assertEqual([call[0][1] for call in read.call_args_list], [self.base, middle, end])
+
     def test_repeated_version_rejected(self):
         end = self.commit("3.7.45")
         with self.assertRaises(ValueError):
@@ -65,6 +73,19 @@ class VersionHistoryTest(unittest.TestCase):
         end = self.commit("3.7.47")
         with self.assertRaises(ValueError):
             history.check(self.repo, self.base, end)
+
+    def test_new_branch_checks_only_latest_commit_and_its_parent(self):
+        self.commit("3.7.46")
+        end = self.commit("3.7.47")
+        self.assertEqual(history.check(self.repo, "0" * 40, end), 1)
+
+    def test_first_invalid_commit_is_reported_in_order(self):
+        first = self.commit("3.7.45")
+        self.commit("3.7.45")
+        end = self.commit("3.7.46")
+        with self.assertRaises(ValueError) as error:
+            history.check(self.repo, self.base, end)
+        self.assertIn(first[:12], str(error.exception))
 
 
 if __name__ == "__main__":

@@ -2,6 +2,10 @@
 
 As pendências registradas em cada versão descrevem o momento da alteração. Consulte o [estado atual](PROJECT_STATE.md) para decisões de entrega.
 
+## 3.7.47 - Reduzir consultas repetidas na verificacao de versoes
+
+- Reduzir consultas repetidas na verificacao de versoes.
+
 ## 3.7.46 — Incremento de versão a cada alteração
 
 - Incremento de versão a cada alteração.

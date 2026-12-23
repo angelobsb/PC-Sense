@@ -1,8 +1,13 @@
 ---
-version: 3.7.46
+version: 3.7.47
 ---
 
 # Estado do PC Sense
+
+## Revisão de manutenção
+
+- A revisão parcial baseada em `5d540c6` e a comparação reproduzível do verificador de versões estão em [Revisão de código](docs/REVISAO_CODIGO.md). O tempo medido para 35 commits sintéticos caiu de 0,498581 s para 0,285650 s na mediana de sete repetições. Isso mede a CI local, não o aplicativo.
+- Possíveis alterações no controle Acer foram registradas separadamente para decisão do usuário. Nenhum comando de hardware foi executado nesta revisão.
 
 ## Revisão local do PC Sense
 
