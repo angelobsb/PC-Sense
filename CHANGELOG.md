@@ -2,6 +2,10 @@
 
 As pendências registradas em cada versão descrevem o momento da alteração. Consulte o [estado atual](PROJECT_STATE.md) para decisões de entrega.
 
+## 3.7.56 - adicionar lancador PC Sense para a ultima versao de develop
+
+- adicionar lancador PC Sense para a ultima versao de develop.
+
 ## 3.7.55 - retirar copias antigas de fontes preservadas no historico
 
 - retirar copias antigas de fontes preservadas no historico.

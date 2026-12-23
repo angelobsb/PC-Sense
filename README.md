@@ -18,7 +18,7 @@ powershell -NoProfile -File scripts/Validate-AI.ps1 -All
 
 Para executar somente os testes simulados de seleção de sensores com o SDK .NET 8, siga os [comandos de teste](docs/PROMPT_TESTES_SENSORES.md). Eles não substituem testes Windows nem leituras de sensores físicos.
 
-O lançador `src/ABRIR_APP.cmd` compila e abre o aplicativo. Em um checkout limpo da branch `develop` do repositório PCSense, o atualizador `ATUALIZAR_E_TESTAR.cmd` seleciona o commit mais recente dessa branch por padrão. A execução normal tenta compilar, testar e iniciar essa versão e registrá-la para o próximo login. O parâmetro `/validar` testa sem iniciar nem registrar login. Para usar outro canal, consulte o [guia de entrega](docs/ENTREGA.md).
+Para executar a versão mais recente, abra `PC Sense.cmd` na raiz do checkout. Ele chama o atualizador com as opções padrão. O lançador `src/ABRIR_APP.cmd` compila e abre o código local. Em um checkout limpo da branch `develop` do repositório PCSense, o atualizador `ATUALIZAR_E_TESTAR.cmd` seleciona o commit mais recente dessa branch por padrão. A execução normal tenta compilar, testar e iniciar essa versão e registrá-la para o próximo login. O parâmetro `/validar` testa sem iniciar nem registrar login. Para usar outro canal, consulte o [guia de entrega](docs/ENTREGA.md).
 
 A compilação e os testes automatizados passaram na [validação Windows registrada](PROJECT_STATE.md). A interface, o atualizador de ponta a ponta, o login e o pacote ainda precisam de validação antes da distribuição. Execute o atualizador novamente para buscar novos commits. A tarefa de login inicia a versão registrada e não busca atualizações por conta própria.
 
