@@ -45,3 +45,5 @@ A inspeção de inicialização, encerramento e aquisição identificou dois pon
 Foram removidas duas condições constantes que não afetavam a execução. A consulta de nome da NVML e a seleção atual de adaptadores continuam com os mesmos resultados.
 
 Com autorização, o encerramento em PCs genéricos passou a executar a limpeza normal. A consulta de energia passou a considerar apenas adaptadores PCI NVIDIA e mantém a exigência de um único candidato. O teste automatizado cobre o filtro de identidade. O encerramento na interface e a leitura em um sistema híbrido real dependem de ensaio no Windows.
+
+Na análise dos provedores genéricos, foi removida uma função privada sem chamadas que consultava `Win32_Fan.DesiredSpeed`. Esse campo representa a velocidade solicitada. A leitura de RPM continua vindo de sensores identificados pelo LibreHardwareMonitor. Foram examinados também os caminhos de atualização das preferências, renderização dos gráficos e descarte de recursos na interface.

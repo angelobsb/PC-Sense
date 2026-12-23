@@ -2,6 +2,10 @@
 
 As pendências registradas em cada versão descrevem o momento da alteração. Consulte o [estado atual](PROJECT_STATE.md) para decisões de entrega.
 
+## 3.7.54 - remover consulta sem uso a velocidade solicitada de ventoinhas
+
+- remover consulta sem uso a velocidade solicitada de ventoinhas.
+
 ## 3.7.53 - restringir consulta de energia aos adaptadores NVIDIA
 
 - restringir consulta de energia aos adaptadores NVIDIA.

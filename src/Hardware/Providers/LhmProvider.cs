@@ -191,27 +191,6 @@ namespace NitroSenseLite.Hardware.Providers
             return s == null ? (float?)null : s.Value;
         }
 
-        private static float? ReadWin32FanRpm()
-        {
-            try
-            {
-                using (ManagementObjectSearcher wmi = new ManagementObjectSearcher("root\\CIMV2", "SELECT DesiredSpeed FROM Win32_Fan"))
-                {
-                    foreach (ManagementObject o in wmi.Get())
-                    {
-                        object v = o["DesiredSpeed"];
-                        if (v != null)
-                        {
-                            double rpm = Convert.ToDouble(v, CultureInfo.InvariantCulture);
-                            if (rpm > 0) return (float)rpm;
-                        }
-                    }
-                }
-            }
-            catch { }
-            return null;
-        }
-
         public float? GetRamUsedGb()
         {
             ISensor used = FindSensor(memory, SensorType.Data, "Memory Used");
