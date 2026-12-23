@@ -51,7 +51,7 @@ try {
         if ($process.ExitCode -ne 0) { throw "Teste falhou (codigo $($process.ExitCode))." }
     } finally { $process.Dispose() }
     $selectionTest = Join-Path $temp.FullName 'sensor-selection-test.exe'
-    & $csc /nologo /target:exe /codepage:65001 "/out:$selectionTest" 'SensorSelection.cs' (Join-Path $PSScriptRoot 'SensorSelectionTest.cs')
+    & $csc /nologo /target:exe /codepage:65001 "/out:$selectionTest" 'SensorSelection.cs' 'Reading.cs' (Join-Path $PSScriptRoot 'SensorSelectionTest.cs')
     if ($LASTEXITCODE) { throw 'Build dos testes de sensores falhou' }
     & $selectionTest
     if ($LASTEXITCODE) { throw 'Testes de sensores falharam' }

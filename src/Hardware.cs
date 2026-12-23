@@ -15,12 +15,6 @@ using System.Runtime.InteropServices;
 using Microsoft.Win32;
 
 namespace NitroControleLite {
-    sealed class Reading {
-        public string Model, Bios, Instance;
-        public int Limit, Calibration, Functions;
-        public string Identity { get { return Model + "|" + Bios + "|" + Instance; } }
-    }
-
     sealed class KeyboardTimeoutInfo {
         public bool Supported;
         public bool TimeoutEnabled;

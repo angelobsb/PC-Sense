@@ -1,4 +1,4 @@
-# Validar o NitroSense Lite
+# Validar o PC Sense
 
 ## Preparar o ambiente
 
@@ -7,9 +7,9 @@ Antes de modificar: registrar `git status`, commit, versão, modelo, BIOS, ambie
 ## Validar sem acionar o hardware
 
 1. Execute `powershell -NoProfile -File scripts/Validate-AI.ps1 -All` na raiz.
-2. Confirme inventário, ordem de compilação, manifesto, sintaxe, testes C# e Python, recursos, atualizador e DEV_TEST. Investigue avisos com `-Detailed`.
+2. Confirme inventário, fontes compiladas, manifesto, sintaxe, testes C# e Python, recursos, atualizador e DEV_TEST. Investigue avisos com `-Detailed`.
 3. Verifique em cópia isolada se a mudança da referência durante a operação interrompe a atualização. Teste o canal padrão com experimento de versão superior disponível.
-4. Confira o SHA do canal selecionado e a versão do manifesto. Use `ATUALIZAR_E_TESTAR.cmd /validar` para validar develop sem abrir ou instalar. Para outro canal, siga o [guia de entrega](ENTREGA.md).
+4. Confira o SHA e a versão do manifesto. O atualizador legado aponta para outro repositório e não é um fluxo validado de entrega do PC Sense. Consulte o [estado atual](../PROJECT_STATE.md).
 
 ## Registrar resultados por ensaio
 

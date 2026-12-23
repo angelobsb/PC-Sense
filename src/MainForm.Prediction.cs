@@ -93,12 +93,13 @@ namespace NitroControleLite {
             SyncPrediction();
             RefreshPower();
             SetText(deviceIdentity,last==null?"Aguardando hardware":last.Model+"  |  BIOS "+last.Bios);
-            SetText(lblLimit,last == null ? "—" : last.Limit + "%");
-            SetFore(lblLimit,last == null ? textMute : textMain);
-            SetText(lblLimitState,busy ? "Sincronizando…" : last == null ? "Limite não confirmado" : last.Calibration != 0 ? "Calibração ativa" : "Limite de carga");
+            bool limitKnown=last!=null&&last.BatteryLimitKnown;
+            SetText(lblLimit,limitKnown ? last.Limit + "%" : "—");
+            SetFore(lblLimit,limitKnown ? textMain : textMute);
+            SetText(lblLimitState,busy ? "Sincronizando…" : !limitKnown ? "Limite não confirmado" : last.Calibration != 0 ? "Calibração ativa" : "Limite de carga");
             SetFore(lblLimitState,!busy && last != null && last.Calibration != 0 ? accent : textMute);
             bool ready = !safetyPending && !startupRunning && !userActionPending && !exitRequested;
-            switchBattery.SetConfirmed(last==null ? (bool?)null : last.Limit==80,ready && CanWriteBattery(),busy);
+            switchBattery.SetConfirmed(!limitKnown ? (bool?)null : last.Limit==80,ready && CanWriteBattery(),busy);
             if(settingsDialog!=null&&!settingsDialog.IsDisposed&&!settingsDialog.Disposing)settingsDialog.RefreshKeyboardState();
             switchMonitor.SetConfirmed(startupRunning ? (bool?)null : (monitorEnabled || retryMonitor),ready && !busy && !sensorBusy && !SmartActive,startupRunning || retryMonitor);
             PaintSegments(ready && !busy && !sensorBusy && !SmartActive);

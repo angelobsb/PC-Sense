@@ -45,7 +45,7 @@ namespace NitroControleLite {
                     using (var signal = EventWaitHandle.OpenExisting(Prefix + id)) signal.Set();
                 } catch (WaitHandleCannotBeOpenedException) {
                     MessageBox.Show("Na versão anterior, use Sair no ícone perto do relógio. Depois clique em OK. A versão antiga não será forçada a fechar.",
-                                    "NitroSense Lite | Primeira troca");
+                                    "PC Sense | Primeira troca");
                 }
                 return previous.WaitForExit(45000);
             }

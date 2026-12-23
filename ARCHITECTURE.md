@@ -1,6 +1,6 @@
 # Arquitetura — mapa de consulta
 
-Windows Forms C# 5, .NET Framework, x64, System.Management/WMI, Win32 P/Invoke e NVML dinâmica. Fontes sob src/, namespace NitroControleLite. Arquivos separados por responsabilidade, sem dependência nova.
+Windows Forms C# 5, .NET Framework 4.7.2, x64, System.Management/WMI, Win32 P/Invoke, NVML dinâmica e LibreHardwareMonitor. As fontes estão em `src/`. O namespace `NitroControleLite` e outros identificadores antigos permanecem no código. A disponibilidade das fontes varia por equipamento.
 
 | Área | Arquivos e símbolos |
 |---|---|

@@ -38,7 +38,7 @@ namespace NitroControleLite {
                 double stageStart=SmartNow;
                 await ExecuteBattery(null);
                 DiagnosticLog.Write("START_STAGE","bateria/identidade ms="+((SmartNow-stageStart)*1000).ToString("0",CultureInfo.InvariantCulture));
-                DiagnosticLog.Write("HARDWARE",last==null?"Identidade não confirmada":last.Model+" BIOS "+last.Bios+" | bateria limite="+last.Limit);
+                DiagnosticLog.Write("HARDWARE",last==null?"Identidade não confirmada":last.Model+" BIOS "+last.Bios+" | bateria limite="+(last.BatteryLimitKnown?last.Limit.ToString():"não confirmado"));
                 if(IsDisposed || Disposing) return;
                 if(last != null) {
                     if(!logon)await Task.Delay(500);
@@ -239,7 +239,7 @@ namespace NitroControleLite {
         }
 
         bool CanWriteBattery() {
-            return !busy && !sensorBusy && last != null && last.Calibration == 0 ;
+            return !busy && !sensorBusy && last != null && last.BatteryLimitKnown && last.Calibration == 0 ;
         }
         bool CanWriteKeyboard() {
             return !startupRunning && CanWriteBattery() && keyboardInfo != null && keyboardInfo.Supported;

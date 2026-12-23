@@ -18,7 +18,7 @@ namespace NitroControleLite {
     sealed partial class MainForm {
         // Displays only already collected states. No additional firmware call or file.
         void ShowHardwareState() {
-            string battery = last == null ? "Indisponível" : last.Limit + "%";
+            string battery = last == null || !last.BatteryLimitKnown ? "Não confirmado" : last.Limit + "%";
             string keyboard = keyboardInfo == null || !keyboardInfo.Supported ? "Indisponível" : keyboardInfo.TimeoutEnabled ? "30 segundos" : "Sem temporizador";
             string sensors = !monitorEnabled ? (retryMonitor ? "Aguardando recuperação" : "Pausados") : "Últimas amostras em memória";
             if(monitorEnabled) {
@@ -27,13 +27,18 @@ namespace NitroControleLite {
             string text = (last == null ? "Hardware não confirmado" : last.Model + " | BIOS " + last.Bios) + "\r\n\r\nBatteryControl: " + battery + "\r\nAPGeAction: " + keyboard + "\r\nSensores: " + sensors;
             text += "\r\nVentoinhas: " + (fanInfo==null ? "Não confirmado" : fanInfo.Caption);
             text += "\r\nInteligente: " + (SmartActive?"Ativo — "+smartStatus:"Inativo"+(String.IsNullOrEmpty(smartStatus)?"":" — "+smartStatus));
-            text += "\r\nInteligente experimental: curva híbrida v3.1, Auto supervisionado e alvos individuais; proteção imediata Intel >=85 °C, GPU >=78 °C ou Intel 80–84 °C sustentado. Apenas na tomada.";
-            if(monitorEnabled && (history.Current(3)==0 || history.Current(4)==0))
-                text += "\r\n0 RPM é o valor retornado pelo firmware; não confirma parada física.";
-            text += "\r\nIntel: " + (IndependentTemperatures.CpuStatus ?? "Aguardando leitura Intel ESIF") + "\r\nGPU: " + (IndependentTemperatures.GpuStatus ?? "Aguardando leitura D3DKMT");
+            if(last!=null && last.Model=="PC Genérico") {
+                text += "\r\nSensores genéricos: seleção de leituras pelo LibreHardwareMonitor. A disponibilidade depende do equipamento.";
+                text += "\r\nComandos Acer de bateria, teclado e ventoinhas dependem de hardware e firmware compatíveis.";
+            } else {
+                text += "\r\nInteligente experimental: curva híbrida v3.1, Auto supervisionado e alvos individuais; proteção imediata Intel >=85 °C, GPU >=78 °C ou Intel 80–84 °C sustentado. Apenas na tomada.";
+                if(monitorEnabled && (history.Current(3)==0 || history.Current(4)==0))
+                    text += "\r\n0 RPM é o valor retornado pelo firmware; não confirma parada física.";
+                text += "\r\nIntel: " + (IndependentTemperatures.CpuStatus ?? "Aguardando leitura Intel ESIF") + "\r\nGPU: " + (IndependentTemperatures.GpuStatus ?? "Aguardando leitura D3DKMT");
+                text += "\r\nGPU sem fonte independente: alvo GPU 100%; Acer WMI alternativo só indica aquecimento.";
+                text += "\r\nPWM individual requer confirmação do modo e dos percentuais. A resposta física deve ser verificada por RPM.";
+            }
             text += "\r\nColeta passiva em 1–3 s (padrão 2 s); Inteligente fixa 1 s. Consultas gráficas passivas espaçadas.";
-            text += "\r\nGPU sem fonte independente: alvo GPU 100%; Acer WMI alternativo só indica aquecimento.";
-            text += "\r\nPWM individual: modo e percentuais confirmados; resposta física verificada por RPM.";
             text += "\r\nLog: "+(DiagnosticLog.PathName??"Indisponível")+(String.IsNullOrEmpty(DiagnosticLog.Error)?"":" — "+DiagnosticLog.Error);
             if(!String.IsNullOrEmpty(fanError)) text += "\r\n" + fanError;
             if(!String.IsNullOrEmpty(operationStatus)) text += "\r\n\r\n" + operationStatus;

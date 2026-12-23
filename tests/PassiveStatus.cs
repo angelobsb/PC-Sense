@@ -524,6 +524,10 @@ class PassiveStatusTest {
         NitroKeyTest();
         SensorHistoryTest();
         SmartHeatTest();
+        Require(!new Reading { Functions=0, Limit=100 }.BatteryLimitKnown,"limite generico nao confirmado");
+        Require(new Reading { Functions=1, Limit=80 }.BatteryLimitKnown,"limite 80 confirmado");
+        Require(new Reading { Functions=1, Limit=100 }.BatteryLimitKnown,"limite 100 confirmado");
+        Require(!new Reading { Functions=1, Limit=50 }.BatteryLimitKnown,"limite inesperado");
         PreferencesTest(); FanRestoreTest();
         Check("Não disponível",0,"sem amostra passiva válida");
         Check("Não disponível",10,"sem amostra passiva válida");

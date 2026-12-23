@@ -1,32 +1,28 @@
 # PC Sense
 
-Monitore temperaturas, ventoinhas, bateria e uso de recursos no Acer Nitro ANV15-52 com Windows 11 x64. Confira a [versão e as validações pendentes](PROJECT_STATE.md).
+O PC Sense é um aplicativo Windows para acompanhar temperaturas, ventoinhas, bateria e uso de recursos. O objetivo é ampliar o monitoramento para diferentes computadores. As leituras disponíveis dependem do hardware e dos drivers instalados. Uma medição ausente é apresentada como indisponível.
 
-## Primeiro uso
+O monitoramento genérico está em desenvolvimento e ainda precisa de testes em computadores reais. A seleção atual prioriza sensores reconhecidos e rejeita valores inválidos ou ambíguos. Em máquinas com mais de uma GPU, a leitura genérica da GPU pode ficar indisponível. Consulte o [estado e as limitações](PROJECT_STATE.md).
 
-1. Confirme o modelo do notebook e leia as [proteções térmicas](SECURITY.md).
-2. Atualize o código do atualizador em uma cópia limpa de `develop`, `main` ou `fix/diagnostico-gpu`.
-3. Execute `ATUALIZAR_E_TESTAR.cmd /validar` para testar sem abrir ou instalar.
-4. Para usar a candidata de desenvolvimento, execute `ATUALIZAR_E_TESTAR.cmd`. A execução normal também registra a candidata para o próximo login.
+Os recursos Acer de bateria, teclado e ventoinhas usam interfaces específicas de firmware. O histórico de referência é um Acer Nitro ANV15-52 com BIOS V1.60. A presença de sensores em outro equipamento não comprova compatibilidade com esses comandos. Ensaios físicos exigem autorização e supervisão. Leia as [proteções térmicas](SECURITY.md).
 
-Use Auto Acer como referência. Inteligente aplica a política de controle do aplicativo. Máximo solicita a ventilação máxima. Testes físicos exigem autorização e supervisão.
+## Desenvolvimento e validação
 
-## Atualizar ou voltar
+O projeto usa Windows 11 x64, Windows PowerShell, Python 3 e o compilador C# do .NET Framework. A biblioteca de sensores incluída requer .NET Framework 4.7.2. Consulte [AGENTS.md](AGENTS.md) e [Validação](docs/VALIDACAO.md).
 
-| Objetivo | Comando |
-|---|---|
-| Validar produção | `powershell -File dev/Testar.ps1 -Canal main -Validar` |
-| Conferir experimento autorizado | Informe a branch exata em `-Canal` e use `-Validar` |
-| Voltar à versão confirmada | `ATUALIZAR_E_TESTAR.cmd /voltar` |
-| Configurar login autorizado | `ATUALIZAR_E_TESTAR.cmd /instalar` |
+Na raiz do repositório, o comando abaixo executa as verificações previstas para Windows sem abrir o aplicativo.
 
-O canal padrão é `develop`. Uma versão experimental maior não muda essa escolha. Se a referência divergir, confira o canal e repita a validação antes de abrir.
+```powershell
+powershell -NoProfile -File scripts/Validate-AI.ps1 -All
+```
 
-## Desenvolvimento
+Para executar somente os testes simulados de seleção de sensores com o SDK .NET 8, siga os [comandos de teste](docs/PROMPT_TESTES_SENSORES.md). Eles não substituem testes Windows nem leituras de sensores físicos.
 
-Requer Git, Python 3, Windows PowerShell e compilador C# do .NET Framework. Siga [AGENTS.md](AGENTS.md). O lançador local `src/ABRIR_APP.cmd` compila e abre o aplicativo.
+O lançador `src/ABRIR_APP.cmd` compila e abre o aplicativo. A compilação completa, a interface e os caminhos de distribuição ainda precisam de validação no Windows antes do uso ou da publicação. O atualizador legado aponta para outro repositório e sua cópia do executável não inclui as bibliotecas de sensores. Não há fluxo de atualização ou inicialização automática validado para o PC Sense nesta revisão.
 
 ## Documentação
 
-- [Arquitetura](ARCHITECTURE.md), [estado](PROJECT_STATE.md), [validação](docs/VALIDACAO.md), [entrega](docs/ENTREGA.md), [base técnica](docs/BASE_CONHECIMENTO.md), [changelog](CHANGELOG.md).
-- [Manual anterior, requisitos e histórico até 3.7.34](https://github.com/angelobsb/NitroSenseLite/blob/ee2eb664a27cd5ef62ec85fdd6c5cd604574e376/README.md).
+- [Arquitetura](ARCHITECTURE.md), [estado](PROJECT_STATE.md), [validação](docs/VALIDACAO.md) e [entrega](docs/ENTREGA.md).
+- [Revisão dos sensores](docs/REVISAO_SENSORES_WINDOWS.md) e [pesquisa de projetos abertos](docs/PESQUISA_PROJETOS_SENSORES.md).
+- [Base técnica](docs/BASE_CONHECIMENTO.md) e [histórico de versões](CHANGELOG.md).
+- [Manual anterior e histórico até 3.7.34](https://github.com/angelobsb/NitroSenseLite/blob/ee2eb664a27cd5ef62ec85fdd6c5cd604574e376/README.md).

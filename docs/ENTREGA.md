@@ -2,6 +2,8 @@
 
 Complementa [AGENTS.md](../AGENTS.md) e [VALIDACAO.md](VALIDACAO.md). Não substitui autorizações ou evidências de execução.
 
+O fluxo de atualização descrito abaixo é legado. Nesta revisão, o script aponta para `angelobsb/NitroSenseLite`, enquanto este checkout pertence a `angelobsb/PCSense`. O executável copiado pelo atualizador e pela tarefa de login também não leva as bibliotecas de sensores. Corrija e valide esses caminhos antes de usá-los para distribuir o PC Sense. Os canais abaixo descrevem a configuração do script, não a disponibilidade das branches no repositório atual.
+
 ## Selecionar o canal
 
 | Canal | Referência | Condição |
@@ -13,7 +15,7 @@ Complementa [AGENTS.md](../AGENTS.md) e [VALIDACAO.md](VALIDACAO.md). Não subst
 A branch do checkout local não define a candidata. Preserve `fix/diagnostico-gpu` sem forçar alterações.
 
 ## Integração
-1. Sincronize develop, registre baseline e critérios de aceitação. Crie branch temática quando necessário.
+1. Identifique a base e os canais existentes no repositório, registre o SHA e os critérios de aceitação. Use uma branch de trabalho para as alterações.
 2. Implemente, revise diff, execute verificações aplicáveis e documente evidências. Integre apenas após revisão; mantenha main preservada até autorização explícita.
 3. [CI do projeto](../.github/workflows/ci.yml): runner Windows, build C# com compilador e referências compatíveis com o launcher, sem iniciar aplicativo, testes puros sem hardware, falha obrigatória em erro e retenção de evidências. Use permissões mínimas, versões fixadas de ações e nenhum segredo em logs. Os checks devem concluir com sucesso antes da integração; não presuma proteção de branch configurada.
 

@@ -1,10 +1,10 @@
-# Base de conhecimento do NitroSense Lite
+# Base de conhecimento do PC Sense
 
 Use esta referência para interpretar observações. Para executar testes, siga [Validação](VALIDACAO.md). Consulte [Entrega](ENTREGA.md) para canais e publicação.
 
 ## Ambiente observado
 
-- Hardware-alvo: ANV15-52, BIOS V1.60, i9-13900H, RTX 4060 Laptop. Confirmar modelo e BIOS antes de comandos de hardware.
+- Equipamento dos ensaios históricos: ANV15-52, BIOS V1.60, i9-13900H, RTX 4060 Laptop. O monitoramento genérico para outros computadores permanece em desenvolvimento. Confirme modelo e BIOS antes de comandos de hardware.
 - Interface AcerGamingFunction via WMI foi usada para leitura de RPM e seleção de Auto/Máximo/Personalizado. Registros históricos contêm Auto 0x4100, Máximo 0x8200, Custom 0xC300. Não são especificação oficial universal.
 
 ## Sensores e limitações

@@ -25,6 +25,10 @@ class SensorSelectionTest {
         Check(!SensorSelection.ShowGpuTemperature(false,-1,true),"gpu generica sem medicao independente");
         Check(!SensorSelection.ShowGpuTemperature(true,-1,false),"gpu estado desconhecido");
         Check(SensorSelection.ShowGpuTemperature(true,0,false),"gpu d0 medida");
-        Console.WriteLine("OK: 19 cenarios simulados de selecao e apresentacao de sensores");
+        Check(!new Reading { Model="PC Genérico", Bios="N/D", Instance="", Functions=0, Limit=100, Calibration=0 }.BatteryLimitKnown,"limite de bateria nao confirmado");
+        Check(new Reading { Functions=1, Limit=80 }.BatteryLimitKnown,"limite 80 confirmado");
+        Check(new Reading { Functions=1, Limit=100 }.BatteryLimitKnown,"limite 100 confirmado");
+        Check(!new Reading { Functions=1, Limit=50 }.BatteryLimitKnown,"limite inesperado");
+        Console.WriteLine("OK: 23 cenarios simulados de sensores e bateria");
     }
 }

@@ -1,6 +1,13 @@
-# Histórico do NitroSense Lite
+# Histórico do PC Sense
 
 As pendências registradas em cada versão descrevem o momento da alteração. Consulte o [estado atual](PROJECT_STATE.md) para decisões de entrega.
+
+## 3.7.44 — Monitoramento genérico em desenvolvimento
+
+- A versão declarada no manifesto e no assembly é 3.7.44. O histórico Git registra alterações de compatibilidade genérica e de leitura de sensores desde a 3.7.40.
+- A revisão local acrescentou seleção conservadora de sensores, testes simulados e textos de identidade PC Sense. A seleção usa prioridades fixas e não comprova precisão em hardware real.
+- O painel deixa de apresentar um limite de bateria genérico como confirmado quando o firmware não informa suporte. Textos e orientações distinguem os recursos Acer do monitoramento genérico em desenvolvimento.
+- Compilação e testes completos no Windows, interface, distribuição com dependências e ensaios físicos permanecem pendentes. Consulte o [estado atual](PROJECT_STATE.md).
 
 ## 3.7.40 — Identidade da GPU e comparação térmica
 - Uso NVIDIA atualizado na sessão NVML existente, cache visual separado da política térmica de 10 s; estado D3/ausente não vira zero.

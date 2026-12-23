@@ -1,10 +1,10 @@
-# NitroSense Lite — instruções para agentes
+# PC Sense — instruções para agentes
 
 ## Preparar a alteração
 
-- Consulte o GitHub privado e o AGENTS.md de `develop`. Fixe o SHA. Confira `git status --short --branch`, `git fetch origin` e `git log -1 --oneline`. Preserve trabalho local, histórico e main.
+- Confira as referências disponíveis no GitHub e o AGENTS.md da base aplicável. Fixe o SHA. Confira `git status --short --branch`, `git fetch origin` e `git log -1 --oneline`. Preserve trabalho local, histórico e main.
 - Confirme manifesto, base e candidata no [estado](PROJECT_STATE.md). Nome de branch ou ZIP não comprova entrega.
-- Alvo: ANV15-52, Windows 11 x64, WinForms, C# 5 e .NET Framework 4.x. Não imponha novas dependências externas.
+- Alvo de monitoramento: diferentes computadores com Windows 11 x64, WinForms, C# 5 e .NET Framework 4.7.2. Disponibilidade de sensores depende do equipamento. Comandos Acer exigem validação específica do modelo e firmware. Não imponha novas dependências externas.
 
 | Tarefa | Consulta obrigatória |
 |---|---|

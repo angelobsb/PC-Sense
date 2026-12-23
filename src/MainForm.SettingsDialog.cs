@@ -29,8 +29,8 @@ namespace NitroControleLite {
                 "Ajustes experimentais e manutenção do aprendizado.",
                 "Testes supervisionados. As proteções térmicas permanecem ativas.",
                 "Diagnóstico e envio de dados para análise do projeto.",
-                "Amostras reais, GPU ativa e histórico de 60 segundos.",
-                "Carga atual, telemetria e proteção confirmada pelo firmware."
+                "Sensores disponíveis e histórico de até 60 segundos.",
+                "Carga, telemetria e recursos disponíveis no equipamento."
             };
             Label dailyHeading,developmentHeading;
             Label deviceDetails,fanDetails,monitorDetails,gpuDetails,batteryDetails;
@@ -125,7 +125,7 @@ namespace NitroControleLite {
                 gpuDetails=AddLiveInfo(MonitoringPage,"Origem dos sensores",124);
                 AddAction(MonitoringPage,"Estado do hardware","Consulte sensores, modo do firmware e informações de diagnóstico.","Consultar",()=>{owner.ShowHardwareState();return Task.FromResult(0);});
                 batteryDetails=AddLiveInfo(BatteryPage,"Estado da bateria e carga",105);
-                AddLiveInfo(BatteryPage,"Proteção de carga",66).Text="O controle de 80% permanece no dashboard; só é aplicado após confirmação do firmware. A calibração bloqueia alterações.";
+                AddLiveInfo(BatteryPage,"Proteção de carga",66).Text="O controle de 80% fica no painel quando o firmware é compatível. A alteração exige confirmação e a calibração bloqueia comandos.";
                 AddAction(MaintenancePage,"Restaurar padrões","Restaura preferências e desativa o login automático após confirmação. Não altera os ajustes do firmware.","Restaurar",()=>owner.ResetSettings());
 
                 AddToggle(ExperimentsPage,"Antecipar ventoinhas (experimental)","Permite a antecipação existente, sujeita às proteções do firmware.",()=>owner.prefs.fans.predictiveControl,v=>owner.prefs.fans.predictiveControl=v,()=>owner.prefs.fans.predictiveLearning);
@@ -141,7 +141,7 @@ namespace NitroControleLite {
                 AddToggle(TestLogsPage,"Copiar logs para Google Drive","Cópias periódicas na pasta logs existente do projeto.",()=>owner.prefs.monitoring.driveLogEnabled,v=>owner.ChangeDriveLog(v));
                 AddAction(TestLogsPage,"Pasta de logs do projeto","Selecione a pasta sincronizada logs ou a raiz do projeto.","Selecionar pasta",()=>{owner.SelectDriveLogFolder();return Task.FromResult(0);});
                 AddDriveInfo();
-                AddAction(TestLogsPage,"Enviar log agora","Solicita uma cópia local para o Google Drive; a nuvem depende da sincronização.","Enviar agora",()=>owner.SendSettingsLog(),()=>owner.prefs.monitoring.driveLogEnabled);
+                AddAction(TestLogsPage,"Copiar log agora","Copia o log para a pasta sincronizada. O envio à nuvem depende do Google Drive.","Copiar agora",()=>owner.SendSettingsLog(),()=>owner.prefs.monitoring.driveLogEnabled);
 
                 footer=new Panel{Dock=DockStyle.Fill,Padding=new Padding(10,4,10,0),Margin=new Padding(0,6,0,0)};
                 close=MakeButton("Concluir");close.Dock=DockStyle.Right;close.Width=120;close.Click+=delegate{Close();};
@@ -205,9 +205,11 @@ namespace NitroControleLite {
             void RefreshLive(){
                 if(IsDisposed||Disposing||deviceDetails==null)return;
                 deviceDetails.Text=owner.deviceIdentity.Text+"  •  v"+DiagnosticLog.AppVersion;
-                fanDetails.Text=owner.fanStatusLabel.Text+"\r\n"+(String.IsNullOrEmpty(owner.smartStatus)?"Proteções térmicas ativas conforme o modo.":owner.smartStatus);
+                fanDetails.Text=owner.fanStatusLabel.Text+"\r\n"+(String.IsNullOrEmpty(owner.smartStatus)?"Comandos dependem do hardware e do modo confirmados.":owner.smartStatus);
                 monitorDetails.Text=owner.intervalActual.Text+"  •  Solicitado: "+owner.monitorTimer.Interval+" ms\r\nHistórico: últimos 60 s; lacunas quando não há amostra válida.";
-                gpuDetails.Text="CPU: "+(IndependentTemperatures.CpuStatus??"—")+"\r\nGPU: "+(owner.dashboardIntelSelected?"Intel integrada (uso); temperatura/RPM NVIDIA. "+(IndependentTemperatures.GpuStatus??"—"):IndependentTemperatures.GpuStatus??"—")+"\r\n"+(IndependentTemperatures.GpuComparison??"Comparação Windows: aguardando amostra válida.");
+                gpuDetails.Text=owner.last!=null&&owner.last.Model=="PC Genérico"
+                    ? "CPU e GPU: seleção genérica pelo LibreHardwareMonitor.\r\nLeituras dependem dos sensores disponíveis e da identificação do dispositivo."
+                    : "CPU: "+(IndependentTemperatures.CpuStatus??"—")+"\r\nGPU: "+(owner.dashboardIntelSelected?"Intel integrada (uso); temperatura/RPM NVIDIA. "+(IndependentTemperatures.GpuStatus??"—"):IndependentTemperatures.GpuStatus??"—")+"\r\n"+(IndependentTemperatures.GpuComparison??"Comparação Windows: aguardando amostra válida.");
                 batteryDetails.Text=owner.lblCharge.Text+"  •  "+owner.lblPower.Text+"  •  "+owner.lblCharging.Text+"\r\nPotência de carga: "+owner.lblChargeWatts.Text+"\r\n"+owner.lblLimitState.Text+": "+owner.lblLimit.Text+"\r\nSaúde da bateria: não disponível neste sensor.";
             }
             void AddDriveInfo(){

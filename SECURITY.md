@@ -1,4 +1,4 @@
-# Segurança — NitroSense Lite
+# Segurança — PC Sense
 
 ## Comunicar uma falha
 
@@ -6,7 +6,7 @@ Relate falhas diretamente ao mantenedor em canal privado. Informe versão, ambie
 
 ## Proteções obrigatórias
 
-Teste em simulação antes de qualquer ensaio supervisionado no Acer. Preserve watchdog, emergência, confirmação de escrita e retorno ao Auto Acer. Telemetria inválida não permite reduzir a proteção. Não altere firmware nem serviços OEM.
+Teste em simulação antes de qualquer ensaio supervisionado no equipamento. Comandos Acer dependem de modelo e firmware compatíveis. Preserve watchdog, emergência, confirmação de escrita e retorno ao Auto Acer. Telemetria inválida não permite reduzir a proteção. Não altere firmware nem serviços OEM.
 
 ## Corrigir e verificar
 
