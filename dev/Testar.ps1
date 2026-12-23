@@ -8,7 +8,7 @@ Set-Location -LiteralPath $root
 # Permanent delivery channel. Never repoint this per feature or version.
 $branch = git branch --show-current
 if ($LASTEXITCODE -or $branch -cnotin @('develop','main','fix/diagnostico-gpu')) { throw 'Checkout do atualizador nao autorizado.' }
-$remote = 'https://github.com/angelobsb/NitroSenseLite.git'
+$remote = 'https://github.com/angelobsb/PCSense.git'
 $homeDev = Join-Path $env:LOCALAPPDATA 'NitroSenseLite\Testes'
 $logs = Join-Path $homeDev 'Logs'
 $state = Join-Path $homeDev 'versoes.json'
@@ -97,7 +97,7 @@ function Assert-LatestDevHeads([string]$Snapshot) {
 function Install-DevShortcut {
     $desktop = [Environment]::GetFolderPath('DesktopDirectory')
     if (!$desktop) { throw 'Area de trabalho indisponivel.' }
-    $link = Join-Path $desktop 'NitroSense Lite - Atualizar e testar.lnk'
+    $link = Join-Path $desktop 'PC Sense - Atualizar e testar.lnk'
     $target = Join-Path $root 'ATUALIZAR_E_TESTAR.cmd'
     $shortcut = (New-Object -ComObject WScript.Shell).CreateShortcut($link)
     if ((Test-Path -LiteralPath $link) -and $shortcut.TargetPath -ne $target) {
@@ -197,12 +197,13 @@ function Repair-DevLogin {
 }
 function Start-DevBuild($entry) {
     if ($entry.name -notmatch '^NitroSenseLite_v\d+(\.\d+){2,3}_[a-f0-9]{12}_[a-f0-9]{8}\.exe$') { throw 'Nome de build invalido.' }
-    $exe = Join-Path $homeDev $entry.name
-    if ((Get-FileHash -LiteralPath $exe -Algorithm SHA256).Hash -ne $entry.hash) { throw 'Executavel alterado.' }
+    $buildDir = Get-DevBuildDirectory $entry
+    $exe = Join-Path $buildDir $entry.name
+    Assert-DevBuildFiles $entry $buildDir
     $session = (Get-Process -Id $PID).SessionId
     $running = @(Get-Process -Name 'NitroSenseLite_*' -ErrorAction SilentlyContinue | Where-Object { $_.SessionId -eq $session })
     if ($running.Count -gt 1) { throw 'Mais de uma instancia encontrada. Confira a bandeja.' }
-    $launch = @{ FilePath=$exe; WorkingDirectory=$homeDev; Verb='RunAs'; PassThru=$true }
+    $launch = @{ FilePath=$exe; WorkingDirectory=$buildDir; Verb='RunAs'; PassThru=$true }
     if ($running.Count -eq 1) { $launch.ArgumentList = @('--replace', [string]$running[0].Id) }
     if ($Instalar) {
         if ($running.Count -eq 1) { $launch.ArgumentList += '--install-login' }
@@ -232,6 +233,22 @@ function Start-DevBuild($entry) {
         }
     } while ([DateTime]::UtcNow -lt $until)
     throw 'Inicio nao confirmado. Verifique a bandeja e os logs. Nenhum processo foi forcado a fechar.'
+}
+function Get-DevBuildDirectory($Entry) {
+    if (!$Entry.directory -or $Entry.directory -cnotmatch '^Build-[a-f0-9]{32}$') {
+        throw 'A versao anterior nao possui bibliotecas verificadas. Valide uma nova versao antes de voltar.'
+    }
+    return (Join-Path $homeDev $Entry.directory)
+}
+function Assert-DevBuildFiles($Entry, [string]$BuildDir) {
+    if (!(Test-Path -LiteralPath $BuildDir -PathType Container) -or
+        ((Get-Item -LiteralPath $BuildDir -Force).Attributes -band [IO.FileAttributes]::ReparsePoint)) { throw 'Pasta do build ausente ou invalida.' }
+    foreach ($spec in @(@($Entry.name,$Entry.hash),@('LibreHardwareMonitorLib.dll',$Entry.lhmHash),@('HidSharp.dll',$Entry.hidHash))) {
+        $path = Join-Path $BuildDir $spec[0]
+        if (!$spec[1] -or !(Test-Path -LiteralPath $path -PathType Leaf) -or
+            ((Get-Item -LiteralPath $path -Force).Attributes -band [IO.FileAttributes]::ReparsePoint) -or
+            (Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash -cne $spec[1]) { throw "Arquivo do build ausente ou alterado: $($spec[0])" }
+    }
 }
 $lock = $null
 $worktree = $null
@@ -278,9 +295,15 @@ try {
         if ([version]$assemblyVersion -ne $candidate.Version) { throw 'Versao do checkout diverge da candidata selecionada.' }
         $version = $assemblyVersion -replace '\.0$',''
         $name = 'NitroSenseLite_v{0}_{1}_{2}.exe' -f $version,$commit.Substring(0,12),[guid]::NewGuid().ToString('N').Substring(0,8)
-        $file = Join-Path $homeDev $name
+        $directory = 'Build-'+[guid]::NewGuid().ToString('N')
+        $buildDir = Join-Path $homeDev $directory
+        [IO.Directory]::CreateDirectory($buildDir) | Out-Null
+        $file = Join-Path $buildDir $name
         Write-Host "[2/4] Compilando $version ($commit) e testando o diagnostico..."
         & "$buildRoot\tests\Validar.ps1" -SaidaTeste $file
+        foreach ($library in @('LibreHardwareMonitorLib.dll','HidSharp.dll')) {
+            Copy-Item -LiteralPath (Join-Path $buildRoot "src\lib\$library") -Destination (Join-Path $buildDir $library)
+        }
         $actualVersion = [Reflection.AssemblyName]::GetAssemblyName($file).Version.ToString()
         if ($actualVersion -cne $assemblyVersion) { throw "Binario $actualVersion diverge do manifesto $assemblyVersion." }
         Write-Host "Versao real do EXE confirmada: $actualVersion" -ForegroundColor Green
@@ -289,10 +312,11 @@ try {
         Assert-DevTree
         if ((Invoke-DevGit -C $buildRoot rev-parse HEAD) -cne $commit -or
             (Invoke-DevGit -C $buildRoot status --porcelain --untracked-files=all)) { throw 'Codigo alterado durante a compilacao.' }
-        $entry = [pscustomobject]@{name=$name;commit=$commit;hash=(Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash}
+        $entry = [pscustomobject]@{name=$name;directory=$directory;commit=$commit;hash=(Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash;lhmHash=(Get-FileHash -LiteralPath (Join-Path $buildDir 'LibreHardwareMonitorLib.dll') -Algorithm SHA256).Hash;hidHash=(Get-FileHash -LiteralPath (Join-Path $buildDir 'HidSharp.dll') -Algorithm SHA256).Hash}
+        Assert-DevBuildFiles $entry $buildDir
         Assert-LatestDevHeads $snapshot
         Install-DevShortcut
-        if ($Validar) { Remove-Item -LiteralPath $file; Write-Host 'Validacao concluida sem abrir o aplicativo.'; exit 0 }
+        if ($Validar) { Remove-Item -LiteralPath $buildDir -Recurse -Force; Write-Host 'Validacao concluida sem abrir o aplicativo.'; exit 0 }
     }
     if (!$Voltar) { Assert-LatestDevHeads $snapshot }
     Start-DevBuild $entry

@@ -1,5 +1,5 @@
 ---
-version: 3.7.44
+version: 3.7.45
 ---
 
 # Estado do PC Sense
@@ -12,7 +12,10 @@ version: 3.7.44
 - A identidade visível e o pacote de CI foram atualizados para PC Sense. Nomes de armazenamento e referências históricas permanecem para compatibilidade.
 - Em hardware genérico, o limite de carga não é apresentado como confirmado quando o firmware não informa suporte. O controle correspondente permanece indisponível até existir uma leitura compatível.
 - O validador reúne fontes C# recursivamente e inclui as bibliotecas em `src/lib`. O lançamento local usa o mesmo build. A biblioteca LibreHardwareMonitor requer .NET Framework 4.7.2.
-- Ainda é necessário validar no Windows o build, os testes, a interface e o pacote. O atualizador e a tarefa de login copiam o executável para outras pastas sem copiar suas bibliotecas. A distribuição por esses caminhos precisa de uma solução que preserve a integridade e a reversão antes de ser considerada pronta.
+- O atualizador aponta para o repositório PCSense e seleciona o commit mais recente do canal escolhido, `develop` por padrão. As novas versões incluem bibliotecas verificadas e têm pastas separadas para permitir retorno. A tarefa de login copia as bibliotecas para a pasta protegida da versão. Esses caminhos precisam de validação no Windows antes da distribuição.
+- Em Linux, os testes PowerShell exercitaram referências Git locais, mudanças concorrentes, seleção de novo commit com a mesma versão e rejeição de bibliotecas ausentes ou alteradas. Testes C# exercitaram cópia e identificação dos arquivos. As fontes normal e DEV_TEST compilaram em modo cruzado; o aviso preexistente CS0162 permanece. Esses testes não executaram Windows, Agendador, elevação ou aplicativo.
+- Versões anteriores do atualizador que não registraram hashes das bibliotecas não são elegíveis para retorno automático pelo novo fluxo. São necessárias duas versões novas e verificadas para testar o retorno completo.
+- Ainda é necessário validar no Windows o build, os testes, a interface, o atualizador, a tarefa de login e o pacote.
 - A validação física e os controles de hardware dependem de equipamento autorizado e supervisionado.
 
 ## Registro histórico da candidata 3.7.40

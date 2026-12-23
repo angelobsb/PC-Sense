@@ -27,7 +27,7 @@ Não existe garantia de obter todas as medições em qualquer hardware. Drivers 
 6. A revisão original encontrou seleção da primeira GPU ou do primeiro sensor disponível. A coleta atual rejeita múltiplas GPUs e usa nomes reconhecidos com prioridade fixa. Isso não estabelece qual fonte é mais precisa em cada equipamento.
 7. `WindowsBatteryTelemetry.IsPluggedIn` trata apenas `BatteryStatus == 2` como conectado. Os demais estados não justificam concluir que a alimentação externa está ausente. `Convert.ToInt32(null)` também pode produzir zero para uma propriedade ausente. O serviço `TelemetryService` não possui chamadas encontradas fora da própria definição.
 8. O projeto também contém código específico para Intel ESIF, NVIDIA NVML, WDDM e Acer. Esses caminhos não são universais e precisam manter sua identificação, restrições de energia e validação de hardware.
-9. O atualizador e a tarefa de login copiam o executável para outros diretórios sem transportar as bibliotecas de hardware. O pacote e esses caminhos precisam ser testados no Windows, com reversão e integridade das dependências.
+9. A revisão original identificou cópias do executável sem as bibliotecas. O fluxo atual copia as dependências e verifica hashes no atualizador. O pacote e esses caminhos precisam ser testados no Windows, com reversão e integridade das dependências.
 
 ## Critérios para uma implementação portátil
 

@@ -2,7 +2,7 @@
 
 Complementa [AGENTS.md](../AGENTS.md) e [VALIDACAO.md](VALIDACAO.md). Não substitui autorizações ou evidências de execução.
 
-O fluxo de atualização descrito abaixo é legado. Nesta revisão, o script aponta para `angelobsb/NitroSenseLite`, enquanto este checkout pertence a `angelobsb/PCSense`. O executável copiado pelo atualizador e pela tarefa de login também não leva as bibliotecas de sensores. Corrija e valide esses caminhos antes de usá-los para distribuir o PC Sense. Os canais abaixo descrevem a configuração do script, não a disponibilidade das branches no repositório atual.
+O atualizador usa o repositório `angelobsb/PCSense`. Antes da distribuição, valide no Windows a compilação, os testes, a inicialização, o login e o retorno com as bibliotecas de sensores. Os canais abaixo descrevem a configuração do script. Confira se a branch escolhida existe no repositório.
 
 ## Selecionar o canal
 
@@ -13,6 +13,8 @@ O fluxo de atualização descrito abaixo é legado. Nesta revisão, o script apo
 | Experimental | `experiment/vX.Y.Z-descricao` | Escolha explícita da referência autorizada |
 
 A branch do checkout local não define a candidata. Preserve `fix/diagnostico-gpu` sem forçar alterações.
+
+O comando `ATUALIZAR_E_TESTAR.cmd` usa `develop` e busca o commit mais recente desse canal a cada execução. Para validar `main`, use `powershell -NoProfile -File dev/Testar.ps1 -Canal main -Validar`. O modo `/voltar` usa o build anterior gerenciado, se houver um com bibliotecas e hashes registrados. O login executa a versão registrada, sem buscar novos commits.
 
 ## Integração
 1. Identifique a base e os canais existentes no repositório, registre o SHA e os critérios de aceitação. Use uma branch de trabalho para as alterações.

@@ -60,6 +60,11 @@ try {
     if ($LASTEXITCODE) { throw 'Build dos testes do provedor falhou' }
     & $providerTest
     if ($LASTEXITCODE) { throw 'Testes do provedor falharam' }
+    $loginTest = Join-Path $temp.FullName 'login-files-test.exe'
+    & $csc /nologo /target:exe /codepage:65001 /r:System.Windows.Forms.dll /r:System.Drawing.dll /r:System.Runtime.Serialization.dll /r:Microsoft.CSharp.dll "/out:$loginTest" 'LoginTask.cs' (Join-Path $PSScriptRoot 'LoginFilesTest.cs')
+    if ($LASTEXITCODE) { throw 'Build dos testes de arquivos de login falhou' }
+    & $loginTest
+    if ($LASTEXITCODE) { throw 'Testes de arquivos de login falharam' }
     if ($SaidaTeste) { [IO.File]::Copy("$appPath", $SaidaTeste, $false) }
     if ($SaidaPacote) { [IO.File]::Copy("$appPath", $SaidaPacote, $false) }
 } finally {
