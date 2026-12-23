@@ -39,7 +39,7 @@ Não execute `src/ABRIR_APP.cmd` como teste. O comando abre o aplicativo.
 
 - Preserve avisos e códigos de saída; nunca suprimir CS4014, falhas ou gates. Testes puros não equivalem a teste físico. Sem suíte disponível, não invente resultados.
 - Revise git diff --check, versão, inventário de fontes, documentação e dependências. Aguarde CI terminal, corrija regressões e repita os gates; reportar bloqueios comprovados.
-- Documentação isolada não requer versão/binário; não certifique build sem execução.
+- Cada commit de alteração em `develop`, inclusive documentação, incrementa o patch da versão. Execute `powershell -NoProfile -File scripts/Incrementar-Versao.ps1 -Descricao "resumo da alteração"` antes de validar e commitar. Não certifique build sem execução.
 
 ## Código e segurança
 - Preserve contratos, design, temas, DPI, preferências, migrações, desempenho, login e compatibilidade. C# 5; KISS, teste determinístico, cancelamento, descarte e exceções tratadas.

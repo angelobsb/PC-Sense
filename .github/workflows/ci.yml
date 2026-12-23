@@ -18,6 +18,14 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
+          fetch-depth: 0
+      - name: Conferir versão de cada commit em develop
+        if: github.event_name == 'push' && github.ref == 'refs/heads/develop'
+        shell: powershell
+        env:
+          BEFORE_SHA: ${{ github.event.before }}
+          AFTER_SHA: ${{ github.sha }}
+        run: python scripts/check_version_history.py --before $env:BEFORE_SHA --after $env:AFTER_SHA
       - name: Validar projeto
         shell: powershell
         run: .\scripts\Validate-AI.ps1 -All

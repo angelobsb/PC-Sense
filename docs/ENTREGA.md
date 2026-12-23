@@ -22,8 +22,8 @@ O comando `ATUALIZAR_E_TESTAR.cmd` usa `develop` e busca o commit mais recente d
 3. Acompanhe a [CI do projeto](../.github/workflows/ci.yml) em cada envio. Ela compila e executa testes no Windows sem iniciar o aplicativo nem acessar hardware. Corrija falhas e relate o resultado. Verificações locais, CI e validação física são evidências distintas.
 
 ## Versões e pacotes
-- Alterações documentais isoladas: commit e verificação, sem incrementar a versão do aplicativo.
-- Entrega de software: selecione versão coerente com impacto e histórico; sincronize assembly, manifesto, launcher, UI, log, nome do pacote e changelog. Não reutilize tags já publicadas.
+- Cada commit de alteração em `develop`, inclusive documentação, incrementa o patch. Execute `powershell -NoProfile -File scripts/Incrementar-Versao.ps1 -Descricao "resumo da alteração"`. O script sincroniza assembly, manifesto, estado e changelog. A CI verifica cada commit enviado para `develop`.
+- O executável e o nome do pacote obtêm a versão do assembly. Gerar uma versão no código não publica um pacote ou uma release. Não reutilize tags já publicadas.
 - Gere ZIP completo a partir de commit identificado, com fonte, manifesto, ícone, launcher, instruções e binário quando previsto. Exclua logs brutos, segredos, caches e dados pessoais. Confira inventário, extração e SHA-256 (PowerShell: Get-FileHash -Algorithm SHA256).
 - Registre testes efetivamente executados, limitações e commit/tag. Não confunda ZIP existente com pacote validado.
 
@@ -40,7 +40,7 @@ O comando `ATUALIZAR_E_TESTAR.cmd` usa `develop` e busca o commit mais recente d
 - [ ] Compare o SHA anunciado com a referência remota. Separe validação, integração, publicação e instalação no relatório.
 
 ## Verificação de documentação
-Para alteração somente Markdown, confira caminhos relativos, âncoras e comandos contra a árvore/código no commit-base; procure referências a arquivos removidos e revise `git diff --check` e `git diff --name-status` (ou compare árvores/commits pela API GitHub). Não altere arquivos executáveis, versão, manifesto, tags ou releases. Preserve histórico; não transforme revisão de texto em certificação de build.
+Para alteração de documentação, confira caminhos relativos, âncoras e comandos contra a árvore e revise `git diff --check` e `git diff --name-status`. Incremente a versão com o script e preserve o histórico. A revisão de texto não certifica o build.
 
 ## Referências
 - https://agents.md/

@@ -2,6 +2,10 @@
 
 As pendências registradas em cada versão descrevem o momento da alteração. Consulte o [estado atual](PROJECT_STATE.md) para decisões de entrega.
 
+## 3.7.46 — Incremento de versão a cada alteração
+
+- Incremento de versão a cada alteração.
+
 ## 3.7.45 — Atualizador e bibliotecas por versão
 
 - Atualizador aponta para o repositório PCSense e usa o commit mais recente do canal selecionado, `develop` por padrão. Confere a referência antes de iniciar a versão.
