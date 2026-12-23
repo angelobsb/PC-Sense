@@ -56,8 +56,8 @@ Não execute `src/ABRIR_APP.cmd` como teste. O comando abre o aplicativo.
 - Preserve versões e logs legados; não confunda gravação local com sincronização remota.
 
 ## Entrega e continuidade
-- Branch temática derivada da base atual; commits pequenos e rastreáveis. Sem reset destrutivo, force-push ou alteração de main sem autorização.
-- Integre develop somente com gates aprovados; se divergir, preserve ambos os históricos e reconcilie explicitamente. Consulte docs/ENTREGA.md.
+- Faça as alterações diretamente em `develop`, com commits pequenos e rastreáveis, e envie cada alteração ao GitHub após as verificações disponíveis. Preserve trabalho existente e, se houver divergência, reconcilie os históricos sem reescrevê-los. Não altere `main` sem autorização.
+- Confira o resultado da CI em `develop` e relate falhas ou verificações não executadas. A publicação em `develop` não comprova validação física nem aprovação para produção. Consulte docs/ENTREGA.md.
 
 - Registre evidências, limitações e pendências atuais em PROJECT_STATE.md; histórico no Git e CHANGELOG.md. Não sobrescreva Base de Conhecimento Mestre.
 - Sugira regras novas/obsoletas do AGENTS.md e altere quando autorizado. Conclua com escopo, testes reais, versão/SHA, links e bloqueios.

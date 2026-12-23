@@ -22,6 +22,8 @@ O lançador `src/ABRIR_APP.cmd` compila e abre o aplicativo. Em um checkout limp
 
 A compilação e os testes automatizados passaram na [validação Windows registrada](PROJECT_STATE.md). A interface, o atualizador de ponta a ponta, o login e o pacote ainda precisam de validação antes da distribuição. Execute o atualizador novamente para buscar novos commits. A tarefa de login inicia a versão registrada e não busca atualizações por conta própria.
 
+As alterações do projeto são registradas e enviadas diretamente para `develop`. A CI verifica cada envio. A branch `main` permanece para versões aprovadas.
+
 ## Documentação
 
 - [Arquitetura](ARCHITECTURE.md), [estado](PROJECT_STATE.md), [validação](docs/VALIDACAO.md) e [entrega](docs/ENTREGA.md).

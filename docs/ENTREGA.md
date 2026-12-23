@@ -17,9 +17,9 @@ A branch do checkout local não define a candidata. Preserve `fix/diagnostico-gp
 O comando `ATUALIZAR_E_TESTAR.cmd` usa `develop` e busca o commit mais recente desse canal a cada execução. Para validar `main`, use `powershell -NoProfile -File dev/Testar.ps1 -Canal main -Validar`. O modo `/voltar` usa o build anterior gerenciado, se houver um com bibliotecas e hashes registrados. O login executa a versão registrada, sem buscar novos commits.
 
 ## Integração
-1. Identifique a base e os canais existentes no repositório, registre o SHA e os critérios de aceitação. Use uma branch de trabalho para as alterações.
-2. Implemente, revise diff, execute verificações aplicáveis e documente evidências. Integre apenas após revisão; mantenha main preservada até autorização explícita.
-3. [CI do projeto](../.github/workflows/ci.yml): runner Windows, build C# com compilador e referências compatíveis com o launcher, sem iniciar aplicativo, testes puros sem hardware, falha obrigatória em erro e retenção de evidências. Use permissões mínimas, versões fixadas de ações e nenhum segredo em logs. Os checks devem concluir com sucesso antes da integração; não presuma proteção de branch configurada.
+1. Trabalhe diretamente em `develop`. Confira a árvore local e o SHA remoto antes de alterar arquivos e preserve mudanças existentes.
+2. Implemente, revise o diff, execute as verificações disponíveis e registre as limitações. Faça commits rastreáveis e envie cada alteração para `develop`. Mantenha `main` preservada até autorização explícita.
+3. Acompanhe a [CI do projeto](../.github/workflows/ci.yml) em cada envio. Ela compila e executa testes no Windows sem iniciar o aplicativo nem acessar hardware. Corrija falhas e relate o resultado. Verificações locais, CI e validação física são evidências distintas.
 
 ## Versões e pacotes
 - Alterações documentais isoladas: commit e verificação, sem incrementar a versão do aplicativo.
