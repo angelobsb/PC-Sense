@@ -14,8 +14,9 @@ version: 3.7.45
 - O validador reúne fontes C# recursivamente e inclui as bibliotecas em `src/lib`. O lançamento local usa o mesmo build. A biblioteca LibreHardwareMonitor requer .NET Framework 4.7.2.
 - O atualizador aponta para o repositório PCSense e seleciona o commit mais recente do canal escolhido, `develop` por padrão. As novas versões incluem bibliotecas verificadas e têm pastas separadas para permitir retorno. A tarefa de login copia as bibliotecas para a pasta protegida da versão. Esses caminhos precisam de validação no Windows antes da distribuição.
 - Em Linux, os testes PowerShell exercitaram referências Git locais, mudanças concorrentes, seleção de novo commit com a mesma versão e rejeição de bibliotecas ausentes ou alteradas. Testes C# exercitaram cópia e identificação dos arquivos. As fontes normal e DEV_TEST compilaram em modo cruzado; o aviso preexistente CS0162 permanece. Esses testes não executaram Windows, Agendador, elevação ou aplicativo.
+- A [validação automática Windows do commit f43fa57](https://github.com/angelobsb/PCSense/actions/runs/51238389701) passou em 3.7.45, incluindo build e testes sem hardware. A geração e publicação de pacote foram ignoradas para `develop`. O teste não executou a atualização completa, UAC, Agendador, interface nem sensores físicos. O primeiro fluxo falhou por caminhos de teste e foi corrigido no commit f43fa57.
 - Versões anteriores do atualizador que não registraram hashes das bibliotecas não são elegíveis para retorno automático pelo novo fluxo. São necessárias duas versões novas e verificadas para testar o retorno completo.
-- Ainda é necessário validar no Windows o build, os testes, a interface, o atualizador, a tarefa de login e o pacote.
+- Ainda é necessário validar no Windows a interface, o atualizador de ponta a ponta, a tarefa de login e o pacote.
 - A validação física e os controles de hardware dependem de equipamento autorizado e supervisionado.
 
 ## Registro histórico da candidata 3.7.40
