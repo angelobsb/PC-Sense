@@ -1,5 +1,5 @@
 ---
-version: 3.7.52
+version: 3.7.53
 ---
 
 # Estado do PC Sense
@@ -11,7 +11,7 @@ version: 3.7.52
 - A leitura dos formatos compactos v3 e v4 compartilha a verificação de campos. Testes de caracterização cobrem formatos legados, ordem e mensagens de erro. A revisão integral do código permanece pendente, conforme [Revisão de código](docs/REVISAO_CODIGO.md).
 - A curva progressiva de ventoinhas agora tem testes simulados dos limites, emergências e redução gradual, integrados à validação Windows. A lógica de controle permanece inalterada; ainda não há validação física.
 
-- A revisão de encerramento e telemetria registrou pendências para PCs genéricos e sistemas com GPU híbrida. A remoção de duas condições constantes preserva o comportamento. Veja [Revisão de código](docs/REVISAO_CODIGO.md).
+- A revisão de encerramento e telemetria identificou falhas corrigidas no encerramento de PCs genéricos e na seleção da GPU NVIDIA. A remoção de duas condições constantes preserva o comportamento. Veja [Revisão de código](docs/REVISAO_CODIGO.md).
 
 ## Revisão local do PC Sense
 

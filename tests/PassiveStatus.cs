@@ -525,6 +525,8 @@ class PassiveStatusTest {
         SensorHistoryTest();
         SmartHeatTest();
         FanCurveTest.Run();
+        Require(GpuPowerState.IsNvidiaAdapter(@"pci\ven_10de&DEV_1234"),"identidade PCI NVIDIA");
+        Require(!GpuPowerState.IsNvidiaAdapter(@"PCI\VEN_8086&DEV_1234")&&!GpuPowerState.IsNvidiaAdapter(null),"excluir GPU integrada e identidade ausente");
         Require(!new Reading { Functions=0, Limit=100 }.BatteryLimitKnown,"limite generico nao confirmado");
         Require(new Reading { Functions=1, Limit=80 }.BatteryLimitKnown,"limite 80 confirmado");
         Require(new Reading { Functions=1, Limit=100 }.BatteryLimitKnown,"limite 100 confirmado");

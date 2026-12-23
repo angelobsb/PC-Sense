@@ -43,3 +43,5 @@ A inspeção de inicialização, encerramento e aquisição identificou dois pon
 - `GpuCpuTelemetry.cs`: a enumeração de adaptadores que alimenta o estado de energia da GPU NVIDIA aceita todo adaptador com nome e identificador. Uma GPU integrada pode causar ambiguidade ou ser identificada como NVIDIA. A validação precisa incluir um adaptador integrado sozinho e um sistema híbrido.
 
 Foram removidas duas condições constantes que não afetavam a execução. A consulta de nome da NVML e a seleção atual de adaptadores continuam com os mesmos resultados.
+
+Com autorização, o encerramento em PCs genéricos passou a executar a limpeza normal. A consulta de energia passou a considerar apenas adaptadores PCI NVIDIA e mantém a exigência de um único candidato. O teste automatizado cobre o filtro de identidade. O encerramento na interface e a leitura em um sistema híbrido real dependem de ensaio no Windows.

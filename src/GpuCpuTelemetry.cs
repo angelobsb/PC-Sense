@@ -28,6 +28,9 @@ namespace NitroControleLite {
         internal static string IntelName { get; private set; }
         static long nextLocate;
         public static void Reset(){instance=null;nextLocate=0;}
+        internal static bool IsNvidiaAdapter(string id) {
+            return id!=null&&id.StartsWith(@"PCI\VEN_10DE&",StringComparison.OrdinalIgnoreCase);
+        }
         public static int Read() {
             try {
                 long now=System.Diagnostics.Stopwatch.GetTimestamp();
@@ -39,7 +42,7 @@ namespace NitroControleLite {
                         using(var items=search.Get())foreach(ManagementObject item in items)using(item) {
                             string name=item["Name"] as string,id=item["PNPDeviceID"] as string;
                             if(name!=null&&id!=null&&id.StartsWith(@"PCI\VEN_8086&",StringComparison.OrdinalIgnoreCase)){intelCount++;intel=name;}
-                            if(name==null||id==null)continue;
+                            if(name==null||!IsNvidiaAdapter(id))continue;
                             count++;instance=id;nvidia=name;
                         }
                     }
