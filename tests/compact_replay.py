@@ -8,20 +8,23 @@ from statistics import mean
 import re
 SCHEMA = "v2;AC;bat_pct;limit_pct;charge_W;dt_ms;read_ms;ESIF_C;GPU_C;Aux_C;CPU_RPM;GPU_RPM;mode_hex;smart;ESIF_age_s;GPU_age_s;CPU_pct;GPU_power;GPU_independent;GPU_D3_qualified;curve_CPU;curve_GPU;target_CPU_GPU;read_PWM;ESIF_tick_s;CPU_read_ms;GPU_read_ms;GPU_source".split(";")
 SCHEMA_V3 = ["S", "utc_ms"] + SCHEMA[1:] + ["err_mask"]
+
+def compact_fields(line, version):
+    values = line.rstrip().split(";")
+    if len(values) != len(SCHEMA_V3):
+        raise ValueError(f"SAMPLE {version} invalid field count")
+    return values
+
 def parse(line, origin=None):
     if line.startswith("D;"):
         if origin is None:
             raise ValueError("SAMPLE v4 without LOG_ORIGIN")
-        values = line.rstrip().split(";")
-        if len(values) != len(SCHEMA_V3):
-            raise ValueError("SAMPLE v4 invalid field count")
+        values = compact_fields(line, "v4")
         values[0] = "S"
         values[1] = str(origin + int(values[1]))
         return dict(zip(SCHEMA_V3, values))
     if line.startswith("S;"):
-        values = line.rstrip().split(";")
-        if len(values) != len(SCHEMA_V3):
-            raise ValueError("SAMPLE v3 invalid field count")
+        values = compact_fields(line, "v3")
         return dict(zip(SCHEMA_V3, values))
     fields = line.rstrip().split(" | ", 2)
     if len(fields) != 3 or fields[1] != "SAMPLE":

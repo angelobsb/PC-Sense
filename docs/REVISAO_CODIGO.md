@@ -26,3 +26,9 @@ Para repetir a comparação a partir da raiz, execute `python tests/benchmark_ve
 - `FanControl.Compatible` verificava a existência da interface Acer WMI sem confirmar explicitamente modelo e BIOS. Com autorização, o filtro passou a exigir o modelo ANV15-52, a BIOS V1.60 e a instância de firmware identificada, além da interface WMI.
 
 O comportamento anterior foi caracterizado com WMI simulada antes das mudanças. Os testes posteriores não acionam firmware. As alterações restringem comandos e podem tornar recursos indisponíveis em outros equipamentos ou versões de BIOS. A validação física continua pendente e sujeita à identificação do equipamento e à supervisão previstas em [Segurança](../SECURITY.md).
+
+## Continuação da revisão
+
+Na base `609fbfa`, a [CI Windows](https://github.com/angelobsb/PCSense/actions/runs/51241903827) passou. A leitura de logs compactos v3 e v4 foi simplificada com uma função compartilhada para verificar o número de campos. Antes da alteração, testes de caracterização confirmaram formatos antigos, ordenação, espaços finais e mensagens de erro. Os mesmos testes passaram após a alteração. Esta mudança visa manutenção e não reivindica ganho de desempenho.
+
+A revisão integral permanece pendente para partes da interface, modelos térmicos e caminhos que dependem de hardware. O resultado da CI não comprova comportamento físico ou visual.

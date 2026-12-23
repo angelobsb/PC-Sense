@@ -1,5 +1,5 @@
 ---
-version: 3.7.48
+version: 3.7.49
 ---
 
 # Estado do PC Sense
@@ -8,6 +8,7 @@ version: 3.7.48
 
 - A revisão parcial baseada em `5d540c6` e a comparação reproduzível do verificador de versões estão em [Revisão de código](docs/REVISAO_CODIGO.md). O tempo medido para 35 commits sintéticos caiu de 0,498581 s para 0,285650 s na mediana de sete repetições. Isso mede a CI local, não o aplicativo.
 - Após autorização do usuário, o provedor Acer que não implementa escrita passou a retornar falha e o filtro de ventoinhas exige modelo, BIOS e instância específicos. O comportamento anterior e a correção foram testados com WMI simulada. Nenhum comando de hardware foi executado nesta revisão.
+- A leitura dos formatos compactos v3 e v4 compartilha a verificação de campos. Testes de caracterização cobrem formatos legados, ordem e mensagens de erro. A revisão integral do código permanece pendente, conforme [Revisão de código](docs/REVISAO_CODIGO.md).
 
 ## Revisão local do PC Sense
 
