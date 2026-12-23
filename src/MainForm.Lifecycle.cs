@@ -186,17 +186,18 @@ namespace NitroControleLite {
             Exception exitFailure=null;
             try {
                 Reading identity=last;
-                if(!FanControl.Compatible(identity)) return;
-                fanInfo=await Task.Run(()=>{
-                    var observed=FanControl.Read(identity);
-                    if(observed.IsMode(1))return observed;
-                    if(!observed.IsMode(2)&&!(observed.IsMode(3)&&smartCustomOwned))
-                        throw new InvalidOperationException("Modo externo ou misto não autorizado.");
-                    return FanControl.Write(identity,observed.Raw,1);
-                });
-                if(fanInfo==null||!fanInfo.IsMode(1))throw new InvalidOperationException("Auto não confirmado.");
-                smartCustomOwned=false;
-                DiagnosticLog.Write("EXIT_AUTO","Auto confirmado");
+                if(FanControl.Compatible(identity)) {
+                    fanInfo=await Task.Run(()=>{
+                        var observed=FanControl.Read(identity);
+                        if(observed.IsMode(1))return observed;
+                        if(!observed.IsMode(2)&&!(observed.IsMode(3)&&smartCustomOwned))
+                            throw new InvalidOperationException("Modo externo ou misto não autorizado.");
+                        return FanControl.Write(identity,observed.Raw,1);
+                    });
+                    if(fanInfo==null||!fanInfo.IsMode(1))throw new InvalidOperationException("Auto não confirmado.");
+                    smartCustomOwned=false;
+                    DiagnosticLog.Write("EXIT_AUTO","Auto confirmado");
+                }
             } catch(Exception ex) { exitFailure=ex; }
             if(exitFailure!=null) {
                 DiagnosticLog.Write("EXIT_AUTO_ERROR",exitFailure.Message);

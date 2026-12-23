@@ -2,6 +2,10 @@
 
 As pendências registradas em cada versão descrevem o momento da alteração. Consulte o [estado atual](PROJECT_STATE.md) para decisões de entrega.
 
+## 3.7.52 - concluir encerramento em PCs sem controle Acer
+
+- concluir encerramento em PCs sem controle Acer.
+
 ## 3.7.51 - remover condicoes inalcançaveis da telemetria e registrar achados
 
 - remover condicoes inalcançaveis da telemetria e registrar achados.

@@ -1,5 +1,5 @@
 ---
-version: 3.7.51
+version: 3.7.52
 ---
 
 # Estado do PC Sense

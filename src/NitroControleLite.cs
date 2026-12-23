@@ -14,7 +14,7 @@ using System.Threading;
 using System.Runtime.InteropServices;
 using Microsoft.Win32;
 [assembly: AssemblyTitle("PC Sense")]
-[assembly: AssemblyVersion("3.7.51.0")]
+[assembly: AssemblyVersion("3.7.52.0")]
 
 namespace NitroControleLite {
     static class Program {
