@@ -56,7 +56,7 @@ try {
     & $selectionTest
     if ($LASTEXITCODE) { throw 'Testes de sensores falharam' }
     $providerTest = Join-Path $temp.FullName 'sensor-provider-test.exe'
-    & $csc /nologo /target:exe /codepage:65001 "/out:$providerTest" 'SensorSelection.cs' 'Hardware/Providers/LhmProvider.cs' 'Hardware/Interfaces/Interfaces.cs' (Join-Path $PSScriptRoot 'SensorProviderFakes.cs') (Join-Path $PSScriptRoot 'SensorProviderTest.cs')
+    & $csc /nologo /target:exe /codepage:65001 "/out:$providerTest" 'SensorSelection.cs' (Join-Path (Get-Location).Path 'Hardware\Providers\LhmProvider.cs') (Join-Path (Get-Location).Path 'Hardware\Interfaces\Interfaces.cs') (Join-Path $PSScriptRoot 'SensorProviderFakes.cs') (Join-Path $PSScriptRoot 'SensorProviderTest.cs')
     if ($LASTEXITCODE) { throw 'Build dos testes do provedor falhou' }
     & $providerTest
     if ($LASTEXITCODE) { throw 'Testes do provedor falharam' }
